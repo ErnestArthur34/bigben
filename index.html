@@ -216,7 +216,7 @@ const fdt=t=>dstr(t)+' '+p2(new Date(ms(t)).getHours())+':'+p2(new Date(ms(t)).g
 const inR=t=>{const d=dstr(t);return(!st.from||d>=st.from)&&(!st.to||d<=st.to)};
 const fsales=()=>st.sales.filter(s=>inR(s.ts)),frefs=()=>st.refunds.filter(r=>inR(r.ts));
 /* ---------- search helpers: every search box filters its own table as you type ---------- */
-st.s={};st.cx={};st.cx2={};st.cx3={};
+st.s={};st.cx={};st.cx2={};st.cx3={};st.rsm=null;
 const hit=(k,...f)=>{const q=(st.s[k]||'').trim().toLowerCase();if(!q)return true;const h=f.join(' ').toLowerCase();return q.split(/\s+/).every(w=>h.includes(w))};
 const sbox=(k,ph,w)=>`<input id="s_${k}" type="search" data-i="s" data-k="${k}" placeholder="${ph}" value="${esc(st.s[k]||'')}" autocomplete="off" style="width:${typeof w==='string'?w:(w||260)+'px'};max-width:100%">`;
 const ROWS={sales:()=>salesRows(),refunds:()=>refundRows(),low:()=>lowRows(),cat:()=>catRows(),wh:()=>whRows(),mv:()=>mvRows(),usr:()=>usersRows(),shp:()=>shopRows(),cs2:()=>catSalesRows(),csum:()=>catSumRows()};
@@ -251,7 +251,7 @@ const IC={pos:'<circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/><pat
  jobs:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3 17.7 6.3 21l6.3-6.3a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>'};
 const ic=id=>IC[id]?`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[id]}</svg>`:'';
 const net=()=>!navigator.onLine?'<span class="tag" style="background:var(--wbg);color:var(--w)">Offline · saving on this device</span>':Object.values(st.pend).some(Boolean)?'<span class="tag retail">Syncing…</span>':'';
-const BUILD='2026.12.02-b44';
+const BUILD='2026.12.02-b45';
 const clear=a=>{a.forEach(u=>u());a.length=0};
 
 if(auth)onAuthStateChanged(auth,u=>{clear(subs);clear(bsubs);pub&&pub();st.uid=u?.uid||null;st.me=undefined;
@@ -480,6 +480,19 @@ function insightsV(){const d=insights();if(!st.products.length&&!st.sales.length
 <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3>Sales by category</h3>${sbox('csum','Search category or best seller…',280)}</div><p class="sm mu">Tap a category to show or hide the products sold under it. Totals use item prices (before tax and service charge), after refunds.${d.hasStk?'':' Pick a single branch in the header to see stock on hand.'}</p><div class="tw"><table><tr><th>Category</th><th class="r">Products</th><th class="r">Units sold</th><th class="r">Revenue</th><th style="min-width:130px">Share</th><th>Best seller</th>${d.hasStk?'<th class="r">Stock on hand</th><th class="r">Stock value (retail)</th>':''}</tr>
 <tbody id="tb_csum">${catSumRows()}</tbody></table></div></div>`}
 
+
+async function rsFetch(m){const b=brId(),all=m.scope==='all'||!b||b==='all',cut=m.before?new Date(m.before+'T00:00:00').getTime():0,q=c=>all?collection(db,c):query(collection(db,c),where('branch','==',b));
+ const [ss,rr]=await Promise.all([getDocs(q('sales')),getDocs(q('refunds'))]),ok=d=>!cut||ms(d.data().ts)<cut;
+ const sd=ss.docs.filter(ok),ids=new Set(sd.map(d=>d.id)),rd=rr.docs.filter(d=>ok(d)||ids.has(d.data().sale));
+ return{sd,rd}}
+function rsV(){const m=st.rsm,b=brId(),one=b&&b!=='all';
+ return `<div class="modal"><div class="card rc" style="max-width:460px;font-family:inherit"><h3 style="color:var(--dg)">Reset sales</h3>
+<p class="sm">This permanently deletes sales and refund records so the app starts fresh. <b>Stock levels, products, users and repair jobs are not changed.</b> It cannot be undone.</p>
+<div class="fm">${one?`<label>What to delete<select data-c="rsscope"><option value="branch" ${m.scope==='branch'?'selected':''}>This branch only: ${esc(bname(b))}</option><option value="all" ${m.scope==='all'?'selected':''}>All branches</option></select></label>`:'<p class="sm mu" style="margin:0">Scope: all branches.</p>'}
+<label>Only delete sales made before this date (leave empty to delete everything)<input type="date" value="${esc(m.before)}" data-c="rsbefore"></label>
+<button type="button" data-a="rsbackup">⬇ Download a backup (CSV) first</button>
+<label>Type <b>RESET</b> to confirm<input id="rstype" data-i="rs" autocomplete="off" value="${esc(m.typed)}" placeholder="RESET"></label>
+<div style="display:flex;gap:8px"><button type="button" class="d" id="rsgo" data-a="rsgo" style="flex:1" ${m.typed.trim()==='RESET'&&!m.busy?'':'disabled'}>${m.busy?'Deleting…':'Delete sales'}</button><button type="button" style="flex:1" data-a="rsclose" ${m.busy?'disabled':''}>Cancel</button></div></div></div></div>`}
 const sdates=x=>[...new Set((x.lines||[]).filter(l=>!l.ref).map(l=>dstr(l.ts)))].sort().reverse();
 const rwc=(q,r)=>q||r?`<b>${q}</b> · ${cur(r)}`:'<span class="mu">—</span>';
 function catSalesRows(){const d=insights(),l=d.cl.filter(c=>c.items.length&&hit('cs2',c.c,c.items.map(x=>x.name+' '+(prod(x.id)?.desc||'')).join(' '))),cs=d.hasStk?9:8,sq=(st.s.cs2||'').trim();
@@ -499,7 +512,7 @@ function catSalesV(){const d=insights(),sold=d.cl.filter(c=>c.items.length),b=br
 <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3>Categorized sales${b==='all'?' · all branches':b?' · '+esc(bname(b)):''}</h3>${sbox('cs2','Search category, product or description…',320)}</div><p class="sm mu">Tap a category to show or hide its products, and tap a product to see every sale of it (date, receipt, retail or wholesale). Revenue uses item prices (before tax and service charge), after refunds.</p>
 <div class="tw"><table><tr><th>Category / product</th><th class="r">Units sold</th><th class="r">Sales</th><th class="r">Revenue</th><th style="min-width:110px">Share</th><th>Retail (units · amount)</th><th>Wholesale (units · amount)</th><th>Dates sold</th>${d.hasStk?'<th class="r">In stock</th>':''}</tr><tbody id="tb_cs2">${catSalesRows()}</tbody></table></div></div>`}
 function salesV(){const ls=fsales(),rfs=frefs(),rt=rfs.reduce((a,r)=>a+r.total,0),sum=m=>ls.filter(s=>s.mode===m).reduce((a,s)=>a+s.total,0);
- return `<div class="card" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end"><label class="sm mu" style="display:grid;gap:3px">From<input type="date" value="${st.from}" data-c="from"></label><label class="sm mu" style="display:grid;gap:3px">To<input type="date" value="${st.to}" data-c="to"></label><button data-a="clr">All dates</button><span style="flex:1"></span><button data-a="xsales">Export sales</button><button data-a="xitems">Export sale items</button>${st.me.role!=='cashier'?'<button data-a="xrefunds">Export refunds</button>':''}</div>
+ return `<div class="card" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end"><label class="sm mu" style="display:grid;gap:3px">From<input type="date" value="${st.from}" data-c="from"></label><label class="sm mu" style="display:grid;gap:3px">To<input type="date" value="${st.to}" data-c="to"></label><button data-a="clr">All dates</button><span style="flex:1"></span><button data-a="xsales">Export sales</button><button data-a="xitems">Export sale items</button>${st.me.role!=='cashier'?'<button data-a="xrefunds">Export refunds</button>':''}${isAdmin()?'<button class="d" data-a="rsopen">Reset sales…</button>':''}</div>
 <div class="stats"><div>Sales<b>${ls.length}</b></div><div>Retail<b>${cur(sum('retail'))}</b></div><div>Wholesale<b>${cur(sum('wholesale'))}</b></div>${st.me.role!=='cashier'?`<div>Refunds<b>${cur(rt)}</b></div>`:''}<div>Net sales<b>${cur(sum('retail')+sum('wholesale')-rt)}</b></div></div>
 ${insightsV()}
 <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3>Sales history</h3>${sbox('sales','Search receipt, product, customer, cashier…',320)}</div><div class="tw"><table><tr><th>Receipt</th><th>Date</th><th>Branch</th><th>Cashier</th><th>Type</th><th>Customer</th>${isRest()?'<th>Order</th>':''}<th>Product(s)</th><th class="r">Left in stock</th><th class="r">Total</th><th>Status</th><th></th></tr>
@@ -695,9 +708,9 @@ function renderNow(){const a=$('app');document.title=appName();camSync();if(!aut
  if(!tabs().some(t=>t[0]===st.tab))st.tab='pos';
  const hdr=`<header><b>${logo(26)}${esc(appName())}</b>${instBtn()}${isAdmin()?`<select data-c="view" aria-label="Branch">${st.branches.map(b=>`<option value="${b.id}" ${st.view===b.id?'selected':''}>${esc(b.name)}</option>`).join('')}${['sales','catsales'].includes(st.tab)?`<option value="all" ${st.view==='all'?'selected':''}>All branches</option>`:''}</select>`:`<span class="tag" style="background:rgba(255,255,255,.16);color:#fff">${esc(bname(st.me.branch))}</span>`}${net()}<button class="chip" data-a="prof" title="My profile"><span class="av">${avatar(st.me)}</span><span>${esc(st.me.name)}<small>${st.me.role}</small></span></button><button data-a="prm">🖨 Printer</button><button data-a="out">Log out</button></header>
 <nav>${tabs().map(t=>`<button class="${st.tab===t[0]?'on':''}" data-a="tab" data-id="${t[0]}">${ic(t[0])}${t[1]}</button>`).join('')}</nav>`;
- const f=document.activeElement,keep=f&&f.id==='qs',sf=f&&f.dataset&&f.dataset.i==='s'?{id:f.id,p:f.selectionStart}:null;
+ const f=document.activeElement,keep=f&&f.id==='qs',sf=f&&f.dataset&&['s','rs'].includes(f.dataset.i)?{id:f.id,p:f.selectionStart}:null;
  a.innerHTML=hdr+banner()+'<main>'+({pos:posV,sales:salesV,catsales:catSalesV,products:prodV,warehouse:whV,orders:ordV,kitchen:kitV,jobs:jobsV,billing:billV,platform:platV,branches:branchV,users:usersV}[st.tab])()+'</main><p class="sm mu" style="text-align:center;padding:10px">Build '+BUILD+' · <a href="#" data-a="chkupd">Check for updates</a></p>';
- $('m').innerHTML=st.rc?rcptV(st.rc):st.rf?rfV(st.rf):st.act?actV(st.act):st.lb&&prod(st.lb.id)?lbV(prod(st.lb.id)):st.prm?prV():st.pf?profV():st.jv?jobV():st.inst?instV():'';
+ $('m').innerHTML=st.rsm&&isAdmin()?rsV():st.rc?rcptV(st.rc):st.rf?rfV(st.rf):st.act?actV(st.act):st.lb&&prod(st.lb.id)?lbV(prod(st.lb.id)):st.prm?prV():st.pf?profV():st.jv?jobV():st.inst?instV():'';
  if(!keep&&st.tab==='pos'&&matchMedia('(pointer:fine)').matches&&!document.activeElement.matches('input,select,textarea'))$('qs')?.focus();
  restoreDrafts();
  if(sf){const i=$(sf.id);if(i){i.focus();try{i.setSelectionRange(sf.p,sf.p)}catch(_){}}}
@@ -807,6 +820,17 @@ const A={
  rfopen:id=>{st.rf=st.sales.find(s=>s.id===id);render()},
  rrcpt:id=>{st.rc={...st.refunds.find(r=>r.id===id),refund:true};render()},
  cattog:id=>{st.cx[id]=!st.cx[id];render()},cattog2:id=>{st.cx2[id]=!st.cx2[id];render()},prodtog:id=>{st.cx3[id]=!st.cx3[id];render()},
+ rsopen:()=>{if(!isAdmin())return;const b=brId();st.rsm={scope:b&&b!=='all'?'branch':'all',before:'',typed:'',busy:false};render()},
+ rsclose:()=>{if(st.rsm?.busy)return;st.rsm=null;render()},
+ async rsbackup(){const m=st.rsm;if(!m)return;try{const{sd,rd}=await rsFetch(m),rows=[['Record','Receipt','Date','Branch','Cashier','Type','Payment','Customer','Product','Qty','Unit price','Line total']];
+   sd.forEach(d=>{const s=d.data();(s.items||[]).forEach(i=>rows.push(['Sale',s.no,fdt(s.ts),bname(s.branch),s.uname,s.mode,s.pay||'',s.customer||'',i.name,i.qty,(+i.price).toFixed(2),(i.qty*i.price).toFixed(2)]))});
+   rd.forEach(d=>{const r=d.data();(r.items||[]).forEach(i=>rows.push(['Refund',r.no+' (sale '+r.saleNo+')',fdt(r.ts),bname(r.branch),r.uname,r.mode,r.pay||'',r.customer||'',i.name,-i.qty,(+i.price).toFixed(2),(-i.qty*i.price).toFixed(2)]))});
+   if(rows.length<2)return toast('There is nothing to back up for this selection.');dl('sales-backup',rows)}catch(e){toast('Backup failed: '+e.message)}},
+ async rsgo(){const m=st.rsm;if(!m||!isAdmin()||m.busy||m.typed.trim()!=='RESET')return;m.busy=true;render();
+  try{const{sd,rd}=await rsFetch(m),refs=[...sd.map(d=>d.ref),...rd.map(d=>d.ref)];
+   for(let i=0;i<refs.length;i+=400){const bt=writeBatch(db);refs.slice(i,i+400).forEach(r=>bt.delete(r));await bt.commit()}
+   st.rsm=null;st.from=st.to='';render();toast(`Sales reset: ${sd.length} sale(s) and ${rd.length} refund(s) removed.`,7000)}
+  catch(e){if(st.rsm)st.rsm.busy=false;render();toast('Reset failed: '+e.message,8000)}},
  rng:id=>{const n=new Date(),f=x=>dstr(x.getTime());st.to=f(n);st.from=id==='today'?f(n):id==='7'?f(new Date(n.getTime()-6*864e5)):f(new Date(n.getFullYear(),n.getMonth(),1));render()},
  xcsales:()=>{const d=insights(),rows=[];d.cl.filter(c=>c.items.length).forEach(c=>c.items.forEach(x=>rows.push([c.c,x.name,prod(x.id)?.desc||'',x.qty,x.n||0,x.rev.toFixed(2),x.rq,x.rr.toFixed(2),x.wq,x.wr.toFixed(2),sdates(x).join(' | ')])));dl('categorized-sales',[['Category','Product','Description','Units sold','Sales (receipts)','Revenue','Retail units','Retail revenue','Wholesale units','Wholesale revenue','Dates sold'],...rows])},
  delp:async id=>{if(confirm(`Delete "${prod(id)?.name||'this product'}"? Its past sales stay in the history.`))try{const bd=writeBatch(db);bd.delete(doc(db,'products',id));bd.delete(doc(db,'images',id));await bd.commit()}catch(e){toast(e.message)}},
@@ -827,6 +851,7 @@ const A={
    Object.entries(ded).forEach(([id,q])=>{const d=Math.min(Math.round(q*1e4)/1e4,stock(id));if(d>0)batch.set(doc(db,'stock',b+'_'+id),{branch:b,product:id,qty:increment(-d)},{merge:true})});
    await batch.commit();st.cart=[];st.ord=null;st.tb='';st.rc={...s,ts:Date.now()};render();afterSale(st.rc);if(lows.length||shortN.length)toast([lows.length?'Low stock: '+lows.join(', ')+'. Time to reorder.':'',shortN.length?'Not enough '+shortN.join(', ')+' for the recipes, so its count went to zero.':''].filter(Boolean).join(' '),8000)}catch(e){toast('Sale failed: '+e.message)}}};
 const C={
+ rsscope:(_,v)=>{st.rsm.scope=v;render()},rsbefore:(_,v)=>{st.rsm.before=v;render()},
  jm:(_,v)=>{st.jm=v;render()},
  kday:(_,v)=>{st.kd=v;A.kload()},
  hday:(_,v)=>{st.hd=v},
@@ -948,7 +973,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.targ
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;if(t.tagName==='A')e.preventDefault();A[t.dataset.a]?.(t.dataset.id,t,e)});
 document.addEventListener('submit',e=>{const f=e.target;if(f.dataset.s){e.preventDefault();F[f.dataset.s](f)}});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.c)C[t.dataset.c](t.dataset.id,t.type==='checkbox'?t.checked:t.value);if(t.dataset.f)I[t.dataset.f](t.files[0],t)});
-document.addEventListener('input',e=>{const d=e.target.dataset;if(d.i==='q'){st.q=e.target.value;$('gr').innerHTML=gridV()}else if(d.i==='s'){const k=d.k;st.s[k]=e.target.value;if(k==='rcv'||k==='trf')selOpts(k);else{const tb=$('tb_'+k);if(tb)tb.innerHTML=ROWS[k]()}}});
+document.addEventListener('input',e=>{const d=e.target.dataset;if(d.i==='q'){st.q=e.target.value;$('gr').innerHTML=gridV()}else if(d.i==='rs'){st.rsm.typed=e.target.value;const g=$('rsgo');if(g)g.disabled=!(st.rsm.typed.trim()==='RESET'&&!st.rsm.busy)}else if(d.i==='s'){const k=d.k;st.s[k]=e.target.value;if(k==='rcv'||k==='trf')selOpts(k);else{const tb=$('tb_'+k);if(tb)tb.innerHTML=ROWS[k]()}}});
 applyPaper();restorePrinter();
 setInterval(()=>{if(st.tab==='kitchen'||st.tab==='orders')render()},30000);   // keep the minute counters moving
 addEventListener('online',()=>render());addEventListener('offline',()=>render());
