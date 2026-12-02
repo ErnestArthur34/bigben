@@ -172,6 +172,7 @@ tr:hover td{background:color-mix(in srgb,var(--ac) 6%,var(--card))}
 *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ac) 45%,transparent) transparent}
 @media (prefers-reduced-motion:reduce){header::after{animation:none}*{transition:none!important}}
 @media print{header::after{display:none}}
+.catrow td{background:color-mix(in srgb,var(--ac) 5%,var(--card));border-top-color:color-mix(in srgb,var(--ac) 22%,var(--bd))}.catrow:hover td{background:color-mix(in srgb,var(--ac) 11%,var(--card))}tr.sub td{font-size:13px;padding-top:7px;padding-bottom:7px}tr.sub td:first-child{white-space:normal;min-width:200px}
 </style></head><body>
 <div id="app"></div><div id="m"></div><div id="t"></div>
 <script type="module">
@@ -215,7 +216,7 @@ const fdt=t=>dstr(t)+' '+p2(new Date(ms(t)).getHours())+':'+p2(new Date(ms(t)).g
 const inR=t=>{const d=dstr(t);return(!st.from||d>=st.from)&&(!st.to||d<=st.to)};
 const fsales=()=>st.sales.filter(s=>inR(s.ts)),frefs=()=>st.refunds.filter(r=>inR(r.ts));
 /* ---------- search helpers: every search box filters its own table as you type ---------- */
-st.s={};
+st.s={};st.cx={};
 const hit=(k,...f)=>{const q=(st.s[k]||'').trim().toLowerCase();if(!q)return true;const h=f.join(' ').toLowerCase();return q.split(/\s+/).every(w=>h.includes(w))};
 const sbox=(k,ph,w)=>`<input id="s_${k}" type="search" data-i="s" data-k="${k}" placeholder="${ph}" value="${esc(st.s[k]||'')}" autocomplete="off" style="width:${typeof w==='string'?w:(w||260)+'px'};max-width:100%">`;
 const ROWS={sales:()=>salesRows(),refunds:()=>refundRows(),low:()=>lowRows(),cat:()=>catRows(),wh:()=>whRows(),mv:()=>mvRows(),usr:()=>usersRows(),shp:()=>shopRows(),csum:()=>catSumRows()};
@@ -249,7 +250,7 @@ const IC={pos:'<circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/><pat
  jobs:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3 17.7 6.3 21l6.3-6.3a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>'};
 const ic=id=>IC[id]?`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[id]}</svg>`:'';
 const net=()=>!navigator.onLine?'<span class="tag" style="background:var(--wbg);color:var(--w)">Offline · saving on this device</span>':Object.values(st.pend).some(Boolean)?'<span class="tag retail">Syncing…</span>':'';
-const BUILD='2026.12.02-b41';
+const BUILD='2026.12.02-b42';
 const clear=a=>{a.forEach(u=>u());a.length=0};
 
 if(auth)onAuthStateChanged(auth,u=>{clear(subs);clear(bsubs);pub&&pub();st.uid=u?.uid||null;st.me=undefined;
@@ -458,13 +459,16 @@ function insights(){const ls=fsales(),agg={},cn=id=>(prod(id)?.category)||'Uncat
  const all=Object.values(agg).sort((a,b)=>b.qty-a.qty||b.rev-a.rev),high=all.slice(0,5).filter(x=>x.qty>0),low=all.filter(x=>!high.includes(x)).slice(-5).reverse();
  const days={};ls.forEach(s=>days[dstr(s.ts)]=(days[dstr(s.ts)]||0)+s.total);frefs().forEach(r=>days[dstr(r.ts)]=(days[dstr(r.ts)]||0)-r.total);
  const dk=Object.keys(days).sort().slice(-14),dv=dk.map(k=>days[k]),mx=Math.max(1,...dv),best=dv.length?dk[dv.indexOf(Math.max(...dv))]:'',slow=dv.length?dk[dv.indexOf(Math.min(...dv))]:'';
- const cats={};all.forEach(x=>{const c=cn(x.id),o=cats[c]||(cats[c]={c,n:0,qty:0,rev:0,top:null,stk:0,val:0});o.qty+=x.qty;o.rev+=x.rev;if(x.qty>0&&(!o.top||x.qty>o.top.qty))o.top=x});
+ const cats={};all.forEach(x=>{const c=cn(x.id),o=cats[c]||(cats[c]={c,n:0,qty:0,rev:0,top:null,stk:0,val:0,items:[]});o.qty+=x.qty;o.rev+=x.rev;if(x.qty!==0||x.rev!==0)o.items.push(x);if(x.qty>0&&(!o.top||x.qty>o.top.qty))o.top=x});
  st.products.forEach(p=>{const o=cats[p.category||'Uncategorised'];if(!o)return;o.n++;if(tracked(p)){o.stk+=stock(p.id);o.val+=stock(p.id)*p.rp}});
- const cl=Object.values(cats).sort((a,b)=>b.rev-a.rev),tr=cl.reduce((a,c)=>a+c.rev,0),tq=cl.reduce((a,c)=>a+c.qty,0),b=brId(),hasStk=b&&b!=='all';
+ Object.values(cats).forEach(c=>c.items.sort((a,b)=>b.qty-a.qty||b.rev-a.rev));const cl=Object.values(cats).sort((a,b)=>b.rev-a.rev),tr=cl.reduce((a,c)=>a+c.rev,0),tq=cl.reduce((a,c)=>a+c.qty,0),b=brId(),hasStk=b&&b!=='all';
  return{high,low,dk,dv,mx,best,slow,days,cl,tr,tq,hasStk}}
 const bars=(l,col,mx)=>l.length?l.map(x=>`<div class="bar"><span class="bl" title="${esc(x.name)}">${esc(x.name)}</span><span class="bt"><i style="width:${mx?Math.max(0,x.qty)/mx*100:0}%;background:var(${col})"></i></span><b>${x.qty}</b></div>`).join(''):'<p class="mu sm">Nothing to show for this period.</p>';
-function catSumRows(){const d=insights(),l=d.cl.filter(c=>hit('csum',c.c,c.top?.name||'')),cs=d.hasStk?8:6;
- const rows=l.map(c=>{const sh=d.tr>0?c.rev/d.tr*100:0;return `<tr><td><b>${esc(c.c)}</b></td><td class="r">${c.n}</td><td class="r">${c.qty}</td><td class="r">${cur(c.rev)}</td><td><span style="display:flex;align-items:center;gap:6px"><span class="bt" style="flex:1;background:var(--bg);border-radius:6px;height:10px;overflow:hidden"><i style="display:block;height:100%;width:${Math.max(0,sh)}%;background:var(--ac)"></i></span>${sh.toFixed(0)}%</span></td><td>${c.top?esc(c.top.name)+' <span class="mu sm">('+c.top.qty+')</span>':'—'}</td>${d.hasStk?`<td class="r">${c.stk}</td><td class="r">${cur(c.val)}</td>`:''}</tr>`}).join('');
+function catSumRows(){const d=insights(),l=d.cl.filter(c=>hit('csum',c.c,c.top?.name||'',c.items.map(x=>x.name+' '+(prod(x.id)?.desc||'')).join(' '))),cs=d.hasStk?8:6,sq=(st.s.csum||'').trim();
+ const rows=l.map(c=>{const sh=d.tr>0?c.rev/d.tr*100:0,open=sq?true:!st.cx[c.c],sid=esc(c.c).replace(/"/g,'&quot;');
+  const head=`<tr class="catrow" data-a="cattog" data-id="${sid}" style="cursor:pointer"><td><b>${c.items.length?(open?'▾ ':'▸ '):''}${esc(c.c)}</b></td><td class="r">${c.n}</td><td class="r">${c.qty}</td><td class="r">${cur(c.rev)}</td><td><span style="display:flex;align-items:center;gap:6px"><span class="bt" style="flex:1;background:var(--bg2);border-radius:6px;height:10px;overflow:hidden"><i style="display:block;height:100%;width:${Math.max(0,sh)}%;background:var(--oil)"></i></span>${sh.toFixed(0)}%</span></td><td>${c.top?esc(c.top.name)+' <span class="mu sm">('+c.top.qty+')</span>':'—'}</td>${d.hasStk?`<td class="r">${c.stk}</td><td class="r">${cur(c.val)}</td>`:''}</tr>`;
+  const sub=open?c.items.map(x=>{const p=prod(x.id),ps=d.tr>0?x.rev/d.tr*100:0;return `<tr class="sub"><td style="padding-left:30px">${esc(x.name)}${p?.desc?` <span class="mu">· ${esc(p.desc)}</span>`:''}</td><td class="r">—</td><td class="r">${x.qty}</td><td class="r">${cur(x.rev)}</td><td class="mu">${ps.toFixed(0)}%</td><td></td>${d.hasStk?`<td class="r">${p&&tracked(p)?stock(p.id):'—'}</td><td class="r">${p&&tracked(p)?cur(stock(p.id)*p.rp):'—'}</td>`:''}</tr>`}).join(''):'';
+  return head+sub}).join('');
  if(!l.length)return nomatch(cs,d.cl.length?'No category matches your search.':'No categories yet.');
  const sm=k=>l.reduce((a,c)=>a+c[k],0);
  return rows+`<tr><td><b>${l.length<d.cl.length?'Total (filtered)':'Total'}</b></td><td class="r"><b>${sm('n')}</b></td><td class="r"><b>${sm('qty')}</b></td><td class="r"><b>${cur(sm('rev'))}</b></td><td></td><td></td>${d.hasStk?`<td class="r"><b>${sm('stk')}</b></td><td class="r"><b>${cur(sm('val'))}</b></td>`:''}</tr>`}
@@ -472,7 +476,7 @@ function insightsV(){const d=insights();if(!st.products.length&&!st.sales.length
  return `<div class="two"><div class="card"><h3 style="color:var(--ok)">▲ Highest demand</h3><p class="sm mu">Units sold (after refunds) in the selected dates.</p>${bars(d.high,'--ok',mq)}</div>
 <div class="card"><h3 style="color:var(--dg)">▼ Lowest demand</h3><p class="sm mu">Slowest movers, including products that have not sold at all.</p>${bars(d.low,'--dg',mq)}</div></div>
 <div class="card"><h3>Sales by day</h3>${d.dk.length?`<p class="sm mu">Net sales for the last ${d.dk.length} day(s) in the selected dates. Best day: <b style="color:var(--ok)">${d.best}</b> (${cur(d.days[d.best])}) · Slowest day: <b style="color:var(--dg)">${d.slow}</b> (${cur(d.days[d.slow])})</p><div class="dch">${d.dk.map((k,i)=>`<div class="dc" title="${k}: ${cur(d.dv[i])}"><span class="v">${Math.round(d.dv[i])}</span><i style="height:${Math.max(0,d.dv[i])/d.mx*120}px;${k===d.best?'background:var(--ok)':k===d.slow&&d.dk.length>1?'background:var(--dg)':''}"></i>${k.slice(5)}</div>`).join('')}</div>`:'<p class="mu sm">No sales in this period yet.</p>'}</div>
-<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3>Sales by category</h3>${sbox('csum','Search category or best seller…',280)}</div><p class="sm mu">Totals use item prices (before tax and service charge), after refunds.${d.hasStk?'':' Pick a single branch in the header to see stock on hand.'}</p><div class="tw"><table><tr><th>Category</th><th class="r">Products</th><th class="r">Units sold</th><th class="r">Revenue</th><th style="min-width:130px">Share</th><th>Best seller</th>${d.hasStk?'<th class="r">Stock on hand</th><th class="r">Stock value (retail)</th>':''}</tr>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3>Sales by category</h3>${sbox('csum','Search category or best seller…',280)}</div><p class="sm mu">Tap a category to show or hide the products sold under it. Totals use item prices (before tax and service charge), after refunds.${d.hasStk?'':' Pick a single branch in the header to see stock on hand.'}</p><div class="tw"><table><tr><th>Category</th><th class="r">Products</th><th class="r">Units sold</th><th class="r">Revenue</th><th style="min-width:130px">Share</th><th>Best seller</th>${d.hasStk?'<th class="r">Stock on hand</th><th class="r">Stock value (retail)</th>':''}</tr>
 <tbody id="tb_csum">${catSumRows()}</tbody></table></div></div>`}
 function salesV(){const ls=fsales(),rfs=frefs(),rt=rfs.reduce((a,r)=>a+r.total,0),sum=m=>ls.filter(s=>s.mode===m).reduce((a,s)=>a+s.total,0);
  return `<div class="card" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end"><label class="sm mu" style="display:grid;gap:3px">From<input type="date" value="${st.from}" data-c="from"></label><label class="sm mu" style="display:grid;gap:3px">To<input type="date" value="${st.to}" data-c="to"></label><button data-a="clr">All dates</button><span style="flex:1"></span><button data-a="xsales">Export sales</button><button data-a="xitems">Export sale items</button>${st.me.role!=='cashier'?'<button data-a="xrefunds">Export refunds</button>':''}</div>
@@ -620,8 +624,8 @@ const cats=()=>[...new Set(st.products.map(p=>p.category).filter(Boolean))].sort
 const thumb=p=>imgSrc(p)?`<img src="${imgSrc(p)}" loading="lazy" decoding="async" alt="">`:esc((p.name||'?').charAt(0).toUpperCase());
 const pimgHtml=u=>u?`<img src="${u}" alt=""><button type="button" class="px" data-a="pimgrm" title="Remove image">✕</button>`:'<span class="mu sm">No image</span>';
 const low=p=>tracked(p)&&p.minStock>0&&stock(p.id)<=p.minStock,lowN=()=>st.products.filter(low).length;
-function lowRows(){const l=st.products.filter(low).filter(p=>hit('low',p.name,p.sku,p.barcode||'',p.category||'',p.desc||''));return l.map(p=>`<tr><td>${esc(p.name)}${p.desc?`<div class="sm mu">${esc(p.desc)}</div>`:''}</td><td>${esc(p.sku)}</td><td class="r">${stock(p.id)}</td><td class="r">${p.minStock}</td><td class="r">${Math.max(0,p.minStock-stock(p.id))}</td></tr>`).join('')||nomatch(5,'No low-stock product matches your search.')}
-const lowCard=()=>`<div class="card" style="border-color:var(--dg)"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="color:var(--dg);margin:0">⚠ Low stock (${lowN()})</h3>${sbox('low','Search low-stock products…')}</div><div class="tw"><table><tr><th>Product</th><th>SKU</th><th class="r">In stock</th><th class="r">Minimum</th><th class="r">To reorder</th></tr><tbody id="tb_low">${lowRows()}</tbody></table></div></div>`;
+function lowRows(){const l=st.products.filter(low).filter(p=>hit('low',p.name,p.sku,p.barcode||'',p.category||'',p.desc||''));return l.map(p=>`<tr><td>${esc(p.name)}${p.desc?`<div class="sm mu">${esc(p.desc)}</div>`:''}</td><td>${esc(p.sku)}</td><td class="r">${stock(p.id)}</td><td class="r">${p.minStock}</td><td class="r">${Math.max(0,p.minStock-stock(p.id))}</td><td><button data-a="edit" data-id="${p.id}">Edit</button>${isAdmin()?` <button class="d" data-a="delp" data-id="${p.id}">Delete</button>`:''}</td></tr>`).join('')||nomatch(6,'No low-stock product matches your search.')}
+const lowCard=()=>`<div class="card" style="border-color:var(--dg)"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="color:var(--dg);margin:0">⚠ Low stock (${lowN()})</h3>${sbox('low','Search low-stock products…')}</div><div class="tw"><table><tr><th>Product</th><th>SKU</th><th class="r">In stock</th><th class="r">Minimum</th><th class="r">To reorder</th><th></th></tr><tbody id="tb_low">${lowRows()}</tbody></table></div></div>`;
 const subOk=()=>!!st.sub&&ms(st.sub.expiresAt)>Date.now(),feat=f=>st.sub?.features?.[f]===true,daysLeft=()=>Math.ceil((ms(st.sub.expiresAt)-Date.now())/864e5);
 /* Default plans, used until the owner saves their own under Platform → Plans & pricing (prices in pesewas: 100 = GHS 1.00). */
 const PLANS={
@@ -782,7 +786,8 @@ const A={
  closerc:(id,t,e)=>{if(e.target===t||id==='x'){st.rc=null;st.rf=null;st.act=null;st.lb=null;st.prm=false;st.pf=false;st.jv=null;st.inst=false;render()}},
  rfopen:id=>{st.rf=st.sales.find(s=>s.id===id);render()},
  rrcpt:id=>{st.rc={...st.refunds.find(r=>r.id===id),refund:true};render()},
- delp:async id=>{if(confirm('Delete this product?'))try{const bd=writeBatch(db);bd.delete(doc(db,'products',id));bd.delete(doc(db,'images',id));await bd.commit()}catch(e){toast(e.message)}},
+ cattog:id=>{st.cx[id]=!st.cx[id];render()},
+ delp:async id=>{if(confirm(`Delete "${prod(id)?.name||'this product'}"? Its past sales stay in the history.`))try{const bd=writeBatch(db);bd.delete(doc(db,'products',id));bd.delete(doc(db,'images',id));await bd.commit()}catch(e){toast(e.message)}},
  renb:async id=>{const n=prompt('Branch name',bname(id));if(n?.trim())try{await updateDoc(doc(db,'branches',id),{name:n.trim()})}catch(e){toast(e.message)}},
  delb:async id=>{if(st.users.some(u=>u.branch===id))return toast('Reassign this branch\'s staff first.');if(confirm('Delete this branch?'))try{await deleteDoc(doc(db,'branches',id))}catch(e){toast(e.message)}},
  async checkout(){if(!subOk())return toast('Your subscription has expired. Renew to continue selling.');const b=brId(),m=st.mode,cu=($('cu')?.value||'').trim();
