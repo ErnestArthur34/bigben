@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DANEST IT SOLUTIONS POS</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4e89'/%3E%3Cpath d='M18 12h28v40l-5-4-4 4-5-4-5 4-4-4-5 4z' fill='white'/%3E%3Cpath d='M24 22h16M24 30h16M24 38h10' stroke='%231d4e89' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
-<meta name="theme-color" content="#1d4e89">
+<meta name="theme-color" content="#0b1330">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
@@ -55,7 +55,7 @@ button:disabled{opacity:.5;cursor:not-allowed;transform:none}:focus-visible{outl
 .grid>.prod{content-visibility:auto;contain-intrinsic-size:auto 280px}
 .prod{text-align:left;display:grid;gap:3px;padding:14px;border-radius:14px;box-shadow:var(--sh);align-content:start}
 .prod:hover{border-color:var(--ac);transform:translateY(-2px);box-shadow:0 10px 24px var(--ring)}.prod:disabled{opacity:.45}
-.prod b{font-weight:600;line-height:1.25}.prod span:nth-of-type(2){font:700 19px 'Bricolage Grotesque',sans-serif;color:var(--ac);font-variant-numeric:tabular-nums;margin-top:4px}
+.prod b{font-weight:600;line-height:1.25}.prod span.pr{font:700 19px 'Bricolage Grotesque',sans-serif;color:var(--ac);font-variant-numeric:tabular-nums;margin-top:4px}
 .mode{display:flex;gap:4px;padding:4px;background:var(--bg2);border-radius:14px}.mode button{flex:1;font-weight:600;border-color:transparent;background:transparent;padding:10px}
 .mode button.on{background:var(--ac);color:var(--on);box-shadow:0 4px 12px var(--ring)}.mode .wh.on{background:var(--w);color:#fff;box-shadow:0 4px 12px rgba(180,83,9,.3)}
 .tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600}
@@ -112,6 +112,66 @@ button.inst{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.4);c
 .rc.p58{font-size:11px}
 .lbl svg{width:100%;height:14mm;display:block;margin:1mm 0}.lbl .ln{font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.lbl .lc{font:11px ui-monospace,monospace}
 @media print{body>*:not(#m){display:none!important}.modal{position:static;background:none;padding:0;display:block}.rc{max-width:none;border:0;background:#fff;color:#000;max-height:none;overflow:visible}.noprint{display:none!important}}
+
+/* ===== Oil-slick theme: deep ink surfaces, glossy highlights, iridescent edges ===== */
+:root{--bg:#edf0f7;--bg2:#e2e7f2;--card:#fff;--tx:#0d1526;--mu:#5b6981;--bd:#d9e0ee;--ac:#4a4ee0;--ac2:#6366f1;--on:#fff;--rbg:#e6e9ff;--hv:#f4f6fd;--ring:rgba(99,102,241,.28);
+ --oil:linear-gradient(115deg,#0ea5a4 0%,#2563eb 34%,#7c3aed 68%,#db2777 100%);--gloss:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 54%);
+ --sh:0 1px 2px rgba(13,21,38,.05),0 10px 28px rgba(60,70,140,.10);--hi:inset 0 1px 0 rgba(255,255,255,.9)}
+@media (prefers-color-scheme:dark){:root{--bg:#060a14;--bg2:#0d1424;--card:#0e1625;--tx:#e8edf8;--mu:#8b99b4;--bd:#1d293f;--ac:#97a8ff;--ac2:#7186f7;--on:#fff;--rbg:#19224a;--hv:#131d32;--ring:rgba(120,140,255,.34);
+ --sh:0 1px 2px rgba(0,0,0,.5),0 14px 34px rgba(0,0,0,.45);--hi:inset 0 1px 0 rgba(255,255,255,.06)}}
+body{background:radial-gradient(900px 520px at 6% -10%,rgba(14,165,164,.16),transparent 62%),radial-gradient(900px 520px at 96% -6%,rgba(124,58,237,.16),transparent 62%),radial-gradient(800px 460px at 50% 112%,rgba(219,39,119,.09),transparent 62%),var(--bg);background-attachment:fixed}
+header{position:relative;background:radial-gradient(520px 120px at 8% 0%,rgba(14,165,164,.38),transparent 70%),radial-gradient(520px 120px at 92% 0%,rgba(124,58,237,.42),transparent 70%),linear-gradient(120deg,#050a18,#0d1836 55%,#170f3d);box-shadow:0 8px 30px rgba(10,14,40,.35)}
+header::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,#0ea5a4,#2563eb,#7c3aed,#db2777,#0ea5a4);background-size:200% 100%;animation:oilflow 16s linear infinite}
+@keyframes oilflow{to{background-position:-200% 0}}
+header button,header select{background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.06));border-color:rgba(255,255,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+header button:hover{background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.1))}
+.av{background:linear-gradient(135deg,#fff,#dfe6ff);box-shadow:0 0 0 2px rgba(255,255,255,.25)}.av.lg,.av.s{background:var(--oil);color:#fff}
+nav{background:color-mix(in srgb,var(--card) 74%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);box-shadow:0 6px 20px rgba(20,30,80,.06)}
+nav button:hover{background:color-mix(in srgb,var(--ac) 10%,transparent)}
+nav button.on,button.p,button.on,.mode button.on{background:var(--gloss),var(--oil);color:#fff;border-color:transparent;text-shadow:0 1px 1px rgba(0,0,0,.18);box-shadow:0 8px 20px rgba(99,102,241,.38),var(--hi),inset 0 -1px 0 rgba(0,0,0,.18)}
+button.p:hover,button.on:hover{filter:brightness(1.09) saturate(1.1);border-color:transparent}
+.seg button.on{background:var(--card);color:var(--tx);text-shadow:none;box-shadow:var(--sh)}
+.mode .wh.on{background:var(--gloss),linear-gradient(115deg,#f59e0b,#ea580c,#db2777);box-shadow:0 8px 20px rgba(234,88,12,.35),inset 0 1px 0 rgba(255,255,255,.4)}
+.card:not(.rc){border-radius:20px;border-color:color-mix(in srgb,var(--bd) 85%,transparent);background:radial-gradient(520px 150px at 0% 0%,rgba(99,102,241,.07),transparent 72%),radial-gradient(420px 130px at 100% 0%,rgba(14,165,164,.06),transparent 72%),var(--card);box-shadow:var(--sh),var(--hi)}
+h3{font-size:19px}
+input,select,textarea{box-shadow:inset 0 1px 2px rgba(13,21,38,.07)}
+input,select{border-radius:12px;padding:10px 13px}
+input:focus,select:focus,textarea:focus{border-color:var(--ac2);box-shadow:0 0 0 3px var(--ring),0 0 18px rgba(99,102,241,.18)}
+input[type=search],#qs{border-radius:999px;padding-left:38px;background-color:var(--bg);background-repeat:no-repeat;background-position:13px 50%;background-size:16px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b99b4' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E")}
+button{border-radius:12px;background:linear-gradient(180deg,color-mix(in srgb,var(--card) 100%,#fff 0%),color-mix(in srgb,var(--card) 90%,var(--ac) 10%));box-shadow:0 1px 2px rgba(13,21,38,.06),var(--hi)}
+button:hover{border-color:var(--ac2);box-shadow:0 6px 16px var(--ring),var(--hi)}
+button.d{background:var(--card)}nav button,nav button:hover,button.chip,.seg button,.mode button{box-shadow:none}
+nav button.on{box-shadow:0 8px 20px rgba(99,102,241,.38),var(--hi),inset 0 -1px 0 rgba(0,0,0,.18)}.mode button.on{box-shadow:0 8px 20px rgba(99,102,241,.38),var(--hi)}
+.prod{border-radius:18px;background:linear-gradient(180deg,var(--card),color-mix(in srgb,var(--card) 93%,var(--ac) 7%))}
+.prod:hover:not(:disabled){background:linear-gradient(var(--card),var(--card)) padding-box,var(--oil) border-box;border-color:transparent;box-shadow:0 16px 34px var(--ring)}
+.pi{background:radial-gradient(120px 80px at 30% 20%,rgba(255,255,255,.5),transparent),linear-gradient(135deg,var(--bg2),color-mix(in srgb,var(--bg2) 70%,var(--ac) 30%))}
+.prod span.pr{background:var(--oil);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.tot{background:var(--oil);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.stats>div{position:relative;overflow:hidden;border:1px solid var(--bd);border-radius:18px;padding:16px 18px;background:radial-gradient(260px 90px at 100% 0%,rgba(99,102,241,.10),transparent 70%),var(--card);box-shadow:var(--sh),var(--hi)}
+.stats>div::before{content:'';position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#0ea5a4,#2563eb)}
+.stats>div::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.22),transparent 40%);pointer-events:none}
+.stats>div:nth-child(2)::before{background:linear-gradient(90deg,#f59e0b,#ea580c)}.stats>div:nth-child(3)::before{background:linear-gradient(90deg,#10b981,#0ea5a4)}.stats>div:nth-child(4)::before{background:linear-gradient(90deg,#ef4444,#db2777)}.stats>div:nth-child(5)::before{background:linear-gradient(90deg,#7c3aed,#db2777)}
+.stats>div,.stats>div:nth-child(n){border-left-width:1px}
+.stats b{font-size:27px}
+.tw{border-radius:16px;border-color:color-mix(in srgb,var(--bd) 90%,transparent);box-shadow:inset 0 1px 3px rgba(13,21,38,.05)}
+th{background:linear-gradient(180deg,color-mix(in srgb,var(--bg2) 100%,#fff 0%),color-mix(in srgb,var(--bg2) 82%,var(--ac) 18%));letter-spacing:.04em}
+tr:hover td{background:color-mix(in srgb,var(--ac) 6%,var(--card))}
+.tag{background-image:var(--gloss);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.bar .bt{box-shadow:inset 0 1px 3px rgba(13,21,38,.12);background:var(--bg2)}
+.bar .bt i,.dch .dc i{position:relative;overflow:hidden;box-shadow:0 0 12px rgba(99,102,241,.25)}
+.bar .bt i::after,.dch .dc i::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 60%)}
+.dch .dc i{background:linear-gradient(180deg,#8b5cf6,#2563eb 60%,#0ea5a4)}
+.mode,.seg{background:var(--bg2);box-shadow:inset 0 1px 3px rgba(13,21,38,.10)}
+.authbg{background:radial-gradient(800px 480px at 12% 0%,rgba(14,165,164,.5),transparent 60%),radial-gradient(800px 480px at 100% 10%,rgba(124,58,237,.5),transparent 60%),radial-gradient(700px 420px at 60% 110%,rgba(219,39,119,.4),transparent 60%),linear-gradient(135deg,#040815,#0b1430 55%,#150d36)}
+.auth{border-radius:26px;box-shadow:0 34px 90px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08),var(--hi)}
+.modal{background:radial-gradient(600px 400px at 50% 0%,rgba(99,102,241,.25),transparent),rgba(5,8,20,.62)}
+.toast{background:linear-gradient(135deg,#0b1330,#1a1146);color:#fff;border:1px solid rgba(255,255,255,.14);box-shadow:0 16px 40px rgba(20,10,70,.5),inset 0 1px 0 rgba(255,255,255,.18)}
+#updbar{background:var(--oil)}
+.ord{border-radius:18px;background:linear-gradient(180deg,var(--card),var(--bg))}
+.chipb{border-radius:999px}
+*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ac) 45%,transparent) transparent}
+@media (prefers-reduced-motion:reduce){header::after{animation:none}*{transition:none!important}}
+@media print{header::after{display:none}}
 </style></head><body>
 <div id="app"></div><div id="m"></div><div id="t"></div>
 <script type="module">
@@ -158,7 +218,7 @@ const fsales=()=>st.sales.filter(s=>inR(s.ts)),frefs=()=>st.refunds.filter(r=>in
 st.s={};
 const hit=(k,...f)=>{const q=(st.s[k]||'').trim().toLowerCase();if(!q)return true;const h=f.join(' ').toLowerCase();return q.split(/\s+/).every(w=>h.includes(w))};
 const sbox=(k,ph,w)=>`<input id="s_${k}" type="search" data-i="s" data-k="${k}" placeholder="${ph}" value="${esc(st.s[k]||'')}" autocomplete="off" style="width:${typeof w==='string'?w:(w||260)+'px'};max-width:100%">`;
-const ROWS={sales:()=>salesRows(),refunds:()=>refundRows(),low:()=>lowRows(),cat:()=>catRows(),wh:()=>whRows(),mv:()=>mvRows(),usr:()=>usersRows(),shp:()=>shopRows()};
+const ROWS={sales:()=>salesRows(),refunds:()=>refundRows(),low:()=>lowRows(),cat:()=>catRows(),wh:()=>whRows(),mv:()=>mvRows(),usr:()=>usersRows(),shp:()=>shopRows(),csum:()=>catSumRows()};
 const nomatch=(n,msg)=>`<tr><td colspan="${n}" class="mu">${msg}</td></tr>`;
 function selOpts(k){const s=$('sel_'+k);if(!s)return;const cu=s.value,all=st.products.filter(tracked),m=all.filter(p=>hit(k,p.name,p.sku,p.barcode||'',p.category||'')),ps=all.filter(p=>m.includes(p)||p.id===cu);
  s.innerHTML='<option value="">Select…</option>'+ps.map(p=>`<option value="${p.id}" ${cu===p.id?'selected':''}>${esc(p.name)} (${esc(p.sku)})</option>`).join('');
@@ -189,7 +249,7 @@ const IC={pos:'<circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/><pat
  jobs:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3 17.7 6.3 21l6.3-6.3a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>'};
 const ic=id=>IC[id]?`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[id]}</svg>`:'';
 const net=()=>!navigator.onLine?'<span class="tag" style="background:var(--wbg);color:var(--w)">Offline · saving on this device</span>':Object.values(st.pend).some(Boolean)?'<span class="tag retail">Syncing…</span>':'';
-const BUILD='2026.11.25-b38';
+const BUILD='2026.12.02-b40';
 const clear=a=>{a.forEach(u=>u());a.length=0};
 
 if(auth)onAuthStateChanged(auth,u=>{clear(subs);clear(bsubs);pub&&pub();st.uid=u?.uid||null;st.me=undefined;
@@ -364,7 +424,7 @@ const waitV=()=>{const m=st.me;if(!m.org)return setupV();return `<div class="car
 const tabs=()=>[['pos','Point of sale'],['sales','Sales'],...(isRest()?[['orders','Orders'+(st.orders.length?' · '+st.orders.length:'')],['kitchen','Kitchen'+(st.orders.filter(o=>o.status==='new').length?' · '+st.orders.filter(o=>o.status==='new').length:'')]]:[]),...(isJobs()?[['jobs','Repairs'+(st.jobs.length?' · '+st.jobs.length:'')]]:[]),...(st.me.role!=='cashier'?[['products','Products & stock'+(lowN()?' ⚠ '+lowN():'')]]:[]),...(isAdmin()?[['warehouse','Warehouse'],['billing','Billing & plan'],['branches','Branches & shop'],['users','Users']]:[]),...(st.me.superAdmin?[['platform','Platform (owner)']]:[])];
 
 const gridV=()=>{const ps=st.products.filter(p=>(p.name+p.sku+(p.barcode||'')+(p.desc||'')).toLowerCase().includes(st.q.toLowerCase())&&(!st.cat||p.category===st.cat));
- return ps.map(p=>`<button class="prod" ${tracked(p)&&stock(p.id)<1?'disabled':''} data-a="add" data-id="${p.id}"><div class="pi">${imgSrc(p)?`<img src="${imgSrc(p)}" loading="lazy" decoding="async" alt="">`:`<i>${esc((p.name||'?').charAt(0).toUpperCase())}</i>`}</div><b>${esc(p.name)}</b><span class="mu sm">${esc(p.sku)}</span>${p.desc?`<span class="mu sm" style="white-space:normal">${esc(p.desc.length>60?p.desc.slice(0,57)+'…':p.desc)}</span>`:''}<span>${cur(price(p))}</span><span class="sm mu">Lowest ${cur(minp(p))}${tracked(p)?` · ${stock(p.id)} in stock`:''}${low(p)?' <span class="tag refunded">Low</span>':''}</span></button>`).join('')||'<p class="mu">No products yet. Add some under Products & stock.</p>'};
+ return ps.map(p=>`<button class="prod" ${tracked(p)&&stock(p.id)<1?'disabled':''} data-a="add" data-id="${p.id}"><div class="pi">${imgSrc(p)?`<img src="${imgSrc(p)}" loading="lazy" decoding="async" alt="">`:`<i>${esc((p.name||'?').charAt(0).toUpperCase())}</i>`}</div><b>${esc(p.name)}</b><span class="mu sm">${esc(p.sku)}</span>${p.desc?`<span class="mu sm" style="white-space:normal">${esc(p.desc.length>60?p.desc.slice(0,57)+'…':p.desc)}</span>`:''}<span class="pr">${cur(price(p))}</span><span class="sm mu">Lowest ${cur(minp(p))}${tracked(p)?` · ${stock(p.id)} in stock`:''}${low(p)?' <span class="tag refunded">Low</span>':''}</span></button>`).join('')||'<p class="mu">No products yet. Add some under Products & stock.</p>'};
 const total=()=>st.cart.reduce((s,c)=>s+up(c)*c.qty,0);
 function posV(){if(!brId()||brId()==='all')return '<div class="card">Select a branch in the header to start selling.</div>';
  st.cart=st.cart.filter(c=>prod(c.id));const m=st.mode;
@@ -403,13 +463,17 @@ function insights(){const ls=fsales(),agg={},cn=id=>(prod(id)?.category)||'Uncat
  const cl=Object.values(cats).sort((a,b)=>b.rev-a.rev),tr=cl.reduce((a,c)=>a+c.rev,0),tq=cl.reduce((a,c)=>a+c.qty,0),b=brId(),hasStk=b&&b!=='all';
  return{high,low,dk,dv,mx,best,slow,days,cl,tr,tq,hasStk}}
 const bars=(l,col,mx)=>l.length?l.map(x=>`<div class="bar"><span class="bl" title="${esc(x.name)}">${esc(x.name)}</span><span class="bt"><i style="width:${mx?Math.max(0,x.qty)/mx*100:0}%;background:var(${col})"></i></span><b>${x.qty}</b></div>`).join(''):'<p class="mu sm">Nothing to show for this period.</p>';
+function catSumRows(){const d=insights(),l=d.cl.filter(c=>hit('csum',c.c,c.top?.name||'')),cs=d.hasStk?8:6;
+ const rows=l.map(c=>{const sh=d.tr>0?c.rev/d.tr*100:0;return `<tr><td><b>${esc(c.c)}</b></td><td class="r">${c.n}</td><td class="r">${c.qty}</td><td class="r">${cur(c.rev)}</td><td><span style="display:flex;align-items:center;gap:6px"><span class="bt" style="flex:1;background:var(--bg);border-radius:6px;height:10px;overflow:hidden"><i style="display:block;height:100%;width:${Math.max(0,sh)}%;background:var(--ac)"></i></span>${sh.toFixed(0)}%</span></td><td>${c.top?esc(c.top.name)+' <span class="mu sm">('+c.top.qty+')</span>':'—'}</td>${d.hasStk?`<td class="r">${c.stk}</td><td class="r">${cur(c.val)}</td>`:''}</tr>`}).join('');
+ if(!l.length)return nomatch(cs,d.cl.length?'No category matches your search.':'No categories yet.');
+ const sm=k=>l.reduce((a,c)=>a+c[k],0);
+ return rows+`<tr><td><b>${l.length<d.cl.length?'Total (filtered)':'Total'}</b></td><td class="r"><b>${sm('n')}</b></td><td class="r"><b>${sm('qty')}</b></td><td class="r"><b>${cur(sm('rev'))}</b></td><td></td><td></td>${d.hasStk?`<td class="r"><b>${sm('stk')}</b></td><td class="r"><b>${cur(sm('val'))}</b></td>`:''}</tr>`}
 function insightsV(){const d=insights();if(!st.products.length&&!st.sales.length)return '';const mq=Math.max(1,...d.high.map(x=>x.qty),...d.low.map(x=>x.qty));
  return `<div class="two"><div class="card"><h3 style="color:var(--ok)">▲ Highest demand</h3><p class="sm mu">Units sold (after refunds) in the selected dates.</p>${bars(d.high,'--ok',mq)}</div>
 <div class="card"><h3 style="color:var(--dg)">▼ Lowest demand</h3><p class="sm mu">Slowest movers, including products that have not sold at all.</p>${bars(d.low,'--dg',mq)}</div></div>
 <div class="card"><h3>Sales by day</h3>${d.dk.length?`<p class="sm mu">Net sales for the last ${d.dk.length} day(s) in the selected dates. Best day: <b style="color:var(--ok)">${d.best}</b> (${cur(d.days[d.best])}) · Slowest day: <b style="color:var(--dg)">${d.slow}</b> (${cur(d.days[d.slow])})</p><div class="dch">${d.dk.map((k,i)=>`<div class="dc" title="${k}: ${cur(d.dv[i])}"><span class="v">${Math.round(d.dv[i])}</span><i style="height:${Math.max(0,d.dv[i])/d.mx*120}px;${k===d.best?'background:var(--ok)':k===d.slow&&d.dk.length>1?'background:var(--dg)':''}"></i>${k.slice(5)}</div>`).join('')}</div>`:'<p class="mu sm">No sales in this period yet.</p>'}</div>
-<div class="card"><h3>Sales by category</h3><p class="sm mu">Totals use item prices (before tax and service charge), after refunds.${d.hasStk?'':' Pick a single branch in the header to see stock on hand.'}</p><div class="tw"><table><tr><th>Category</th><th class="r">Products</th><th class="r">Units sold</th><th class="r">Revenue</th><th style="min-width:130px">Share</th><th>Best seller</th>${d.hasStk?'<th class="r">Stock on hand</th><th class="r">Stock value (retail)</th>':''}</tr>
-${d.cl.map(c=>{const sh=d.tr>0?c.rev/d.tr*100:0;return `<tr><td><b>${esc(c.c)}</b></td><td class="r">${c.n}</td><td class="r">${c.qty}</td><td class="r">${cur(c.rev)}</td><td><span style="display:flex;align-items:center;gap:6px"><span class="bt" style="flex:1;background:var(--bg);border-radius:6px;height:10px;overflow:hidden"><i style="display:block;height:100%;width:${Math.max(0,sh)}%;background:var(--ac)"></i></span>${sh.toFixed(0)}%</span></td><td>${c.top?esc(c.top.name)+' <span class="mu sm">('+c.top.qty+')</span>':'—'}</td>${d.hasStk?`<td class="r">${c.stk}</td><td class="r">${cur(c.val)}</td>`:''}</tr>`}).join('')||`<tr><td colspan="8" class="mu">No categories yet.</td></tr>`}
-${d.cl.length?`<tr><td><b>Total</b></td><td class="r"><b>${d.cl.reduce((a,c)=>a+c.n,0)}</b></td><td class="r"><b>${d.tq}</b></td><td class="r"><b>${cur(d.tr)}</b></td><td></td><td></td>${d.hasStk?`<td class="r"><b>${d.cl.reduce((a,c)=>a+c.stk,0)}</b></td><td class="r"><b>${cur(d.cl.reduce((a,c)=>a+c.val,0))}</b></td>`:''}</tr>`:''}</table></div></div>`}
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3>Sales by category</h3>${sbox('csum','Search category or best seller…',280)}</div><p class="sm mu">Totals use item prices (before tax and service charge), after refunds.${d.hasStk?'':' Pick a single branch in the header to see stock on hand.'}</p><div class="tw"><table><tr><th>Category</th><th class="r">Products</th><th class="r">Units sold</th><th class="r">Revenue</th><th style="min-width:130px">Share</th><th>Best seller</th>${d.hasStk?'<th class="r">Stock on hand</th><th class="r">Stock value (retail)</th>':''}</tr>
+<tbody id="tb_csum">${catSumRows()}</tbody></table></div></div>`}
 function salesV(){const ls=fsales(),rfs=frefs(),rt=rfs.reduce((a,r)=>a+r.total,0),sum=m=>ls.filter(s=>s.mode===m).reduce((a,s)=>a+s.total,0);
  return `<div class="card" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end"><label class="sm mu" style="display:grid;gap:3px">From<input type="date" value="${st.from}" data-c="from"></label><label class="sm mu" style="display:grid;gap:3px">To<input type="date" value="${st.to}" data-c="to"></label><button data-a="clr">All dates</button><span style="flex:1"></span><button data-a="xsales">Export sales</button><button data-a="xitems">Export sale items</button>${st.me.role!=='cashier'?'<button data-a="xrefunds">Export refunds</button>':''}</div>
 <div class="stats"><div>Sales<b>${ls.length}</b></div><div>Retail<b>${cur(sum('retail'))}</b></div><div>Wholesale<b>${cur(sum('wholesale'))}</b></div>${st.me.role!=='cashier'?`<div>Refunds<b>${cur(rt)}</b></div>`:''}<div>Net sales<b>${cur(sum('retail')+sum('wholesale')-rt)}</b></div></div>
