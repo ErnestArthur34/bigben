@@ -216,10 +216,10 @@ const fdt=t=>dstr(t)+' '+p2(new Date(ms(t)).getHours())+':'+p2(new Date(ms(t)).g
 const inR=t=>{const d=dstr(t);return(!st.from||d>=st.from)&&(!st.to||d<=st.to)};
 const fsales=()=>st.sales.filter(s=>inR(s.ts)),frefs=()=>st.refunds.filter(r=>inR(r.ts));
 /* ---------- search helpers: every search box filters its own table as you type ---------- */
-st.s={};st.cx={};
+st.s={};st.cx={};st.cx2={};
 const hit=(k,...f)=>{const q=(st.s[k]||'').trim().toLowerCase();if(!q)return true;const h=f.join(' ').toLowerCase();return q.split(/\s+/).every(w=>h.includes(w))};
 const sbox=(k,ph,w)=>`<input id="s_${k}" type="search" data-i="s" data-k="${k}" placeholder="${ph}" value="${esc(st.s[k]||'')}" autocomplete="off" style="width:${typeof w==='string'?w:(w||260)+'px'};max-width:100%">`;
-const ROWS={sales:()=>salesRows(),refunds:()=>refundRows(),low:()=>lowRows(),cat:()=>catRows(),wh:()=>whRows(),mv:()=>mvRows(),usr:()=>usersRows(),shp:()=>shopRows(),csum:()=>catSumRows()};
+const ROWS={sales:()=>salesRows(),refunds:()=>refundRows(),low:()=>lowRows(),cat:()=>catRows(),wh:()=>whRows(),mv:()=>mvRows(),usr:()=>usersRows(),shp:()=>shopRows(),cs2:()=>catSalesRows(),csum:()=>catSumRows()};
 const nomatch=(n,msg)=>`<tr><td colspan="${n}" class="mu">${msg}</td></tr>`;
 function selOpts(k){const s=$('sel_'+k);if(!s)return;const cu=s.value,all=st.products.filter(tracked),m=all.filter(p=>hit(k,p.name,p.sku,p.barcode||'',p.category||'',p.desc||'')),ps=all.filter(p=>m.includes(p)||p.id===cu);
  s.innerHTML='<option value="">Select…</option>'+ps.map(p=>`<option value="${p.id}" ${cu===p.id?'selected':''}>${esc(p.name)} (${esc(p.sku)})</option>`).join('');
@@ -247,10 +247,11 @@ const IC={pos:'<circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/><pat
  platform:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
  orders:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>',
  kitchen:'<path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>',
+ catsales:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/>',
  jobs:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3 17.7 6.3 21l6.3-6.3a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>'};
 const ic=id=>IC[id]?`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[id]}</svg>`:'';
 const net=()=>!navigator.onLine?'<span class="tag" style="background:var(--wbg);color:var(--w)">Offline · saving on this device</span>':Object.values(st.pend).some(Boolean)?'<span class="tag retail">Syncing…</span>':'';
-const BUILD='2026.12.02-b42';
+const BUILD='2026.12.02-b43';
 const clear=a=>{a.forEach(u=>u());a.length=0};
 
 if(auth)onAuthStateChanged(auth,u=>{clear(subs);clear(bsubs);pub&&pub();st.uid=u?.uid||null;st.me=undefined;
@@ -422,7 +423,7 @@ const setupV=()=>`<div class="card auth"><h2>Finish setting up</h2><p class="mu"
 <form class="fm" data-s="setup">${jmF()}<input name="n" placeholder="Your full name" required><input name="ph" type="tel" placeholder="Phone number" pattern="[0-9+() -]{7,20}" required><button class="p">Continue</button></form>
 <p id="serr" class="sm" style="color:var(--dg)"></p><button data-a="out">Log out</button></div>`;
 const waitV=()=>{const m=st.me;if(!m.org)return setupV();return `<div class="card auth"><h2>${m.active===false?'Account disabled':'Waiting for access'}</h2><p class="mu">${m.active===false?'An admin has disabled this account.':!m.org?'This account is not linked to a shop. Contact support.':m.role?'An admin still needs to assign you to a branch.':'An admin needs to assign your role and branch. Ask them, then refresh.'}</p><button data-a="out">Log out</button></div>`};
-const tabs=()=>[['pos','Point of sale'],['sales','Sales'],...(isRest()?[['orders','Orders'+(st.orders.length?' · '+st.orders.length:'')],['kitchen','Kitchen'+(st.orders.filter(o=>o.status==='new').length?' · '+st.orders.filter(o=>o.status==='new').length:'')]]:[]),...(isJobs()?[['jobs','Repairs'+(st.jobs.length?' · '+st.jobs.length:'')]]:[]),...(st.me.role!=='cashier'?[['products','Products & stock'+(lowN()?' ⚠ '+lowN():'')]]:[]),...(isAdmin()?[['warehouse','Warehouse'],['billing','Billing & plan'],['branches','Branches & shop'],['users','Users']]:[]),...(st.me.superAdmin?[['platform','Platform (owner)']]:[])];
+const tabs=()=>[['pos','Point of sale'],['sales','Sales'],['catsales','Categorized sales'],...(isRest()?[['orders','Orders'+(st.orders.length?' · '+st.orders.length:'')],['kitchen','Kitchen'+(st.orders.filter(o=>o.status==='new').length?' · '+st.orders.filter(o=>o.status==='new').length:'')]]:[]),...(isJobs()?[['jobs','Repairs'+(st.jobs.length?' · '+st.jobs.length:'')]]:[]),...(st.me.role!=='cashier'?[['products','Products & stock'+(lowN()?' ⚠ '+lowN():'')]]:[]),...(isAdmin()?[['warehouse','Warehouse'],['billing','Billing & plan'],['branches','Branches & shop'],['users','Users']]:[]),...(st.me.superAdmin?[['platform','Platform (owner)']]:[])];
 
 const gridV=()=>{const ps=st.products.filter(p=>(p.name+p.sku+(p.barcode||'')+(p.desc||'')).toLowerCase().includes(st.q.toLowerCase())&&(!st.cat||p.category===st.cat));
  return ps.map(p=>`<button class="prod" ${tracked(p)&&stock(p.id)<1?'disabled':''} data-a="add" data-id="${p.id}"><div class="pi">${imgSrc(p)?`<img src="${imgSrc(p)}" loading="lazy" decoding="async" alt="">`:`<i>${esc((p.name||'?').charAt(0).toUpperCase())}</i>`}</div><b>${esc(p.name)}</b><span class="mu sm">${esc(p.sku)}</span>${p.desc?`<span class="mu sm" style="white-space:normal">${esc(p.desc.length>60?p.desc.slice(0,57)+'…':p.desc)}</span>`:''}<span class="pr">${cur(price(p))}</span><span class="sm mu">Lowest ${cur(minp(p))}${tracked(p)?` · ${stock(p.id)} in stock`:''}${low(p)?' <span class="tag refunded">Low</span>':''}</span></button>`).join('')||'<p class="mu">No products yet. Add some under Products & stock.</p>'};
@@ -454,7 +455,7 @@ function refundRows(){const l=frefs().filter(r=>hit('refunds',r.no,r.saleNo,r.un
 
 function insights(){const ls=fsales(),agg={},cn=id=>(prod(id)?.category)||'Uncategorised';
  const add=(i,s)=>{const a=agg[i.id]||(agg[i.id]={id:i.id,name:i.name,qty:0,rev:0});a.qty+=s*i.qty;a.rev+=s*i.qty*i.price};
- ls.forEach(s=>(s.items||[]).forEach(i=>add(i,1)));frefs().forEach(r=>(r.items||[]).forEach(i=>add(i,-1)));
+ const rcm={};ls.forEach(s=>(s.items||[]).forEach(i=>{add(i,1);const a=agg[i.id];a.n=(a.n||0)+1;a.last=Math.max(a.last||0,ms(s.ts));(rcm[cn(i.id)]||(rcm[cn(i.id)]=new Set())).add(s.no)}));frefs().forEach(r=>(r.items||[]).forEach(i=>add(i,-1)));
  st.products.forEach(p=>{if(!agg[p.id])agg[p.id]={id:p.id,name:p.name,qty:0,rev:0}});
  const all=Object.values(agg).sort((a,b)=>b.qty-a.qty||b.rev-a.rev),high=all.slice(0,5).filter(x=>x.qty>0),low=all.filter(x=>!high.includes(x)).slice(-5).reverse();
  const days={};ls.forEach(s=>days[dstr(s.ts)]=(days[dstr(s.ts)]||0)+s.total);frefs().forEach(r=>days[dstr(r.ts)]=(days[dstr(r.ts)]||0)-r.total);
@@ -462,7 +463,7 @@ function insights(){const ls=fsales(),agg={},cn=id=>(prod(id)?.category)||'Uncat
  const cats={};all.forEach(x=>{const c=cn(x.id),o=cats[c]||(cats[c]={c,n:0,qty:0,rev:0,top:null,stk:0,val:0,items:[]});o.qty+=x.qty;o.rev+=x.rev;if(x.qty!==0||x.rev!==0)o.items.push(x);if(x.qty>0&&(!o.top||x.qty>o.top.qty))o.top=x});
  st.products.forEach(p=>{const o=cats[p.category||'Uncategorised'];if(!o)return;o.n++;if(tracked(p)){o.stk+=stock(p.id);o.val+=stock(p.id)*p.rp}});
  Object.values(cats).forEach(c=>c.items.sort((a,b)=>b.qty-a.qty||b.rev-a.rev));const cl=Object.values(cats).sort((a,b)=>b.rev-a.rev),tr=cl.reduce((a,c)=>a+c.rev,0),tq=cl.reduce((a,c)=>a+c.qty,0),b=brId(),hasStk=b&&b!=='all';
- return{high,low,dk,dv,mx,best,slow,days,cl,tr,tq,hasStk}}
+ return{high,low,dk,dv,mx,best,slow,days,cl,tr,tq,hasStk,rcm,ls}}
 const bars=(l,col,mx)=>l.length?l.map(x=>`<div class="bar"><span class="bl" title="${esc(x.name)}">${esc(x.name)}</span><span class="bt"><i style="width:${mx?Math.max(0,x.qty)/mx*100:0}%;background:var(${col})"></i></span><b>${x.qty}</b></div>`).join(''):'<p class="mu sm">Nothing to show for this period.</p>';
 function catSumRows(){const d=insights(),l=d.cl.filter(c=>hit('csum',c.c,c.top?.name||'',c.items.map(x=>x.name+' '+(prod(x.id)?.desc||'')).join(' '))),cs=d.hasStk?8:6,sq=(st.s.csum||'').trim();
  const rows=l.map(c=>{const sh=d.tr>0?c.rev/d.tr*100:0,open=sq?true:!st.cx[c.c],sid=esc(c.c).replace(/"/g,'&quot;');
@@ -478,6 +479,22 @@ function insightsV(){const d=insights();if(!st.products.length&&!st.sales.length
 <div class="card"><h3>Sales by day</h3>${d.dk.length?`<p class="sm mu">Net sales for the last ${d.dk.length} day(s) in the selected dates. Best day: <b style="color:var(--ok)">${d.best}</b> (${cur(d.days[d.best])}) · Slowest day: <b style="color:var(--dg)">${d.slow}</b> (${cur(d.days[d.slow])})</p><div class="dch">${d.dk.map((k,i)=>`<div class="dc" title="${k}: ${cur(d.dv[i])}"><span class="v">${Math.round(d.dv[i])}</span><i style="height:${Math.max(0,d.dv[i])/d.mx*120}px;${k===d.best?'background:var(--ok)':k===d.slow&&d.dk.length>1?'background:var(--dg)':''}"></i>${k.slice(5)}</div>`).join('')}</div>`:'<p class="mu sm">No sales in this period yet.</p>'}</div>
 <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3>Sales by category</h3>${sbox('csum','Search category or best seller…',280)}</div><p class="sm mu">Tap a category to show or hide the products sold under it. Totals use item prices (before tax and service charge), after refunds.${d.hasStk?'':' Pick a single branch in the header to see stock on hand.'}</p><div class="tw"><table><tr><th>Category</th><th class="r">Products</th><th class="r">Units sold</th><th class="r">Revenue</th><th style="min-width:130px">Share</th><th>Best seller</th>${d.hasStk?'<th class="r">Stock on hand</th><th class="r">Stock value (retail)</th>':''}</tr>
 <tbody id="tb_csum">${catSumRows()}</tbody></table></div></div>`}
+
+function catSalesRows(){const d=insights(),l=d.cl.filter(c=>c.items.length&&hit('cs2',c.c,c.items.map(x=>x.name+' '+(prod(x.id)?.desc||'')).join(' '))),cs=d.hasStk?8:7,sq=(st.s.cs2||'').trim();
+ if(!l.length)return nomatch(cs,d.cl.some(c=>c.items.length)?'No category or product matches your search.':'No sales in the selected dates.');
+ const last=c=>Math.max(0,...c.items.map(x=>x.last||0)),ft=v=>v?fdt(v):'—';
+ const rows=l.map(c=>{const sh=d.tr>0?c.rev/d.tr*100:0,open=sq?true:!st.cx2[c.c],sid=esc(c.c).replace(/"/g,'&quot;'),rc=d.rcm[c.c]?.size||0;
+  const head=`<tr class="catrow" data-a="cattog2" data-id="${sid}" style="cursor:pointer"><td><b>${open?'▾ ':'▸ '}${esc(c.c)}</b> <span class="mu sm">${c.items.length} product${c.items.length===1?'':'s'}</span></td><td class="r">${c.qty}</td><td class="r">${rc}</td><td class="r">${cur(c.rev)}</td><td><span style="display:flex;align-items:center;gap:6px"><span class="bt" style="flex:1;background:var(--bg2);border-radius:6px;height:10px;overflow:hidden"><i style="display:block;height:100%;width:${Math.max(0,sh)}%;background:var(--oil)"></i></span>${sh.toFixed(0)}%</span></td><td class="r">${c.qty>0?cur(c.rev/c.qty):'—'}</td><td>${ft(last(c))}</td>${d.hasStk?`<td class="r">${c.stk}</td>`:''}</tr>`;
+  const sub=open?c.items.map(x=>{const p=prod(x.id);return `<tr class="sub"><td style="padding-left:30px">${esc(x.name)}${p?.desc?` <span class="mu">· ${esc(p.desc)}</span>`:''}</td><td class="r">${x.qty}</td><td class="r">${x.n||0}</td><td class="r">${cur(x.rev)}</td><td class="mu">${(d.tr>0?x.rev/d.tr*100:0).toFixed(0)}%</td><td class="r">${x.qty>0?cur(x.rev/x.qty):'—'}</td><td>${ft(x.last)}</td>${d.hasStk?`<td class="r">${p&&tracked(p)?stock(p.id):'—'}</td>`:''}</tr>`}).join(''):'';
+  return head+sub}).join('');
+ const sm=k=>l.reduce((a,c)=>a+c[k],0),rcs=new Set();l.forEach(c=>d.rcm[c.c]?.forEach(n=>rcs.add(n)));
+ return rows+`<tr><td><b>${l.length<d.cl.filter(c=>c.items.length).length?'Total (filtered)':'Total'}</b></td><td class="r"><b>${sm('qty')}</b></td><td class="r"><b>${rcs.size}</b></td><td class="r"><b>${cur(sm('rev'))}</b></td><td></td><td></td><td></td>${d.hasStk?`<td class="r"><b>${sm('stk')}</b></td>`:''}</tr>`}
+function catSalesV(){const d=insights(),sold=d.cl.filter(c=>c.items.length),b=brId(),
+ pre=(id,l)=>`<button data-a="rng" data-id="${id}">${l}</button>`;
+ return `<div class="card" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end"><label class="sm mu" style="display:grid;gap:3px">From<input type="date" value="${st.from}" data-c="from"></label><label class="sm mu" style="display:grid;gap:3px">To<input type="date" value="${st.to}" data-c="to"></label>${pre('today','Today')}${pre('7','Last 7 days')}${pre('month','This month')}<button data-a="clr">All dates</button><span style="flex:1"></span><button data-a="xcsales">Export</button></div>
+<div class="stats"><div>Categories sold<b>${sold.length}</b></div><div>Units sold<b>${d.tq}</b></div><div>Receipts<b>${d.ls.length}</b></div><div>Revenue<b>${cur(d.tr)}</b></div></div>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3>Categorized sales${b==='all'?' · all branches':b?' · '+esc(bname(b)):''}</h3>${sbox('cs2','Search category, product or description…',320)}</div><p class="sm mu">Tap a category to show or hide the products sold under it. Revenue uses item prices (before tax and service charge), after refunds.</p>
+<div class="tw"><table><tr><th>Category / product</th><th class="r">Units sold</th><th class="r">Sales</th><th class="r">Revenue</th><th style="min-width:130px">Share</th><th class="r">Avg price</th><th>Last sold</th>${d.hasStk?'<th class="r">In stock</th>':''}</tr><tbody id="tb_cs2">${catSalesRows()}</tbody></table></div></div>`}
 function salesV(){const ls=fsales(),rfs=frefs(),rt=rfs.reduce((a,r)=>a+r.total,0),sum=m=>ls.filter(s=>s.mode===m).reduce((a,s)=>a+s.total,0);
  return `<div class="card" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end"><label class="sm mu" style="display:grid;gap:3px">From<input type="date" value="${st.from}" data-c="from"></label><label class="sm mu" style="display:grid;gap:3px">To<input type="date" value="${st.to}" data-c="to"></label><button data-a="clr">All dates</button><span style="flex:1"></span><button data-a="xsales">Export sales</button><button data-a="xitems">Export sale items</button>${st.me.role!=='cashier'?'<button data-a="xrefunds">Export refunds</button>':''}</div>
 <div class="stats"><div>Sales<b>${ls.length}</b></div><div>Retail<b>${cur(sum('retail'))}</b></div><div>Wholesale<b>${cur(sum('wholesale'))}</b></div>${st.me.role!=='cashier'?`<div>Refunds<b>${cur(rt)}</b></div>`:''}<div>Net sales<b>${cur(sum('retail')+sum('wholesale')-rt)}</b></div></div>
@@ -673,10 +690,10 @@ function renderNow(){const a=$('app');document.title=appName();camSync();if(!aut
  if(!st.me){a.innerHTML=authWrap(authV());$('m').innerHTML='';return}
  if(!(st.org&&st.me.role&&st.me.active!==false&&(isAdmin()||st.me.branch))){a.innerHTML=authWrap(waitV());return}
  if(!tabs().some(t=>t[0]===st.tab))st.tab='pos';
- const hdr=`<header><b>${logo(26)}${esc(appName())}</b>${instBtn()}${isAdmin()?`<select data-c="view" aria-label="Branch">${st.branches.map(b=>`<option value="${b.id}" ${st.view===b.id?'selected':''}>${esc(b.name)}</option>`).join('')}${st.tab==='sales'?`<option value="all" ${st.view==='all'?'selected':''}>All branches</option>`:''}</select>`:`<span class="tag" style="background:rgba(255,255,255,.16);color:#fff">${esc(bname(st.me.branch))}</span>`}${net()}<button class="chip" data-a="prof" title="My profile"><span class="av">${avatar(st.me)}</span><span>${esc(st.me.name)}<small>${st.me.role}</small></span></button><button data-a="prm">🖨 Printer</button><button data-a="out">Log out</button></header>
+ const hdr=`<header><b>${logo(26)}${esc(appName())}</b>${instBtn()}${isAdmin()?`<select data-c="view" aria-label="Branch">${st.branches.map(b=>`<option value="${b.id}" ${st.view===b.id?'selected':''}>${esc(b.name)}</option>`).join('')}${['sales','catsales'].includes(st.tab)?`<option value="all" ${st.view==='all'?'selected':''}>All branches</option>`:''}</select>`:`<span class="tag" style="background:rgba(255,255,255,.16);color:#fff">${esc(bname(st.me.branch))}</span>`}${net()}<button class="chip" data-a="prof" title="My profile"><span class="av">${avatar(st.me)}</span><span>${esc(st.me.name)}<small>${st.me.role}</small></span></button><button data-a="prm">🖨 Printer</button><button data-a="out">Log out</button></header>
 <nav>${tabs().map(t=>`<button class="${st.tab===t[0]?'on':''}" data-a="tab" data-id="${t[0]}">${ic(t[0])}${t[1]}</button>`).join('')}</nav>`;
  const f=document.activeElement,keep=f&&f.id==='qs',sf=f&&f.dataset&&f.dataset.i==='s'?{id:f.id,p:f.selectionStart}:null;
- a.innerHTML=hdr+banner()+'<main>'+({pos:posV,sales:salesV,products:prodV,warehouse:whV,orders:ordV,kitchen:kitV,jobs:jobsV,billing:billV,platform:platV,branches:branchV,users:usersV}[st.tab])()+'</main><p class="sm mu" style="text-align:center;padding:10px">Build '+BUILD+' · <a href="#" data-a="chkupd">Check for updates</a></p>';
+ a.innerHTML=hdr+banner()+'<main>'+({pos:posV,sales:salesV,catsales:catSalesV,products:prodV,warehouse:whV,orders:ordV,kitchen:kitV,jobs:jobsV,billing:billV,platform:platV,branches:branchV,users:usersV}[st.tab])()+'</main><p class="sm mu" style="text-align:center;padding:10px">Build '+BUILD+' · <a href="#" data-a="chkupd">Check for updates</a></p>';
  $('m').innerHTML=st.rc?rcptV(st.rc):st.rf?rfV(st.rf):st.act?actV(st.act):st.lb&&prod(st.lb.id)?lbV(prod(st.lb.id)):st.prm?prV():st.pf?profV():st.jv?jobV():st.inst?instV():'';
  if(!keep&&st.tab==='pos'&&matchMedia('(pointer:fine)').matches&&!document.activeElement.matches('input,select,textarea'))$('qs')?.focus();
  restoreDrafts();
@@ -777,7 +794,7 @@ const A={
  xstock:()=>{const b=brId();if(!b||b==='all')return toast('Select a branch first.');dl('inventory_'+bname(b).replace(/\W+/g,'-'),[['Product','SKU','Retail price','Retail min price','Wholesale price','Wholesale min price','Quantity','Stock value (retail)','Barcode','Min quantity','Category','Description'],...st.products.map(p=>[p.name,p.sku,p.rp,p.rmp??p.rp,p.wp,p.wmp??p.wp,tracked(p)?stock(p.id):'n/a',tracked(p)?(stock(p.id)*p.rp).toFixed(2):'',p.barcode||'',p.minStock||0,p.category||'',p.desc||''])])},
  am:id=>{st.am=id;render()},out:()=>signOut(auth),print:()=>window.print(),
  reset:async()=>{const e=prompt('Enter your account email');if(e)try{await sendPasswordResetEmail(auth,e);toast('Password reset email sent.')}catch(x){toast(x.message)}},
- tab:id=>{st.tab=id;if(id==='kitchen')A.kload(true);if(st.view==='all'&&id!=='sales'){st.view=st.branches[0]?.id;watchBranch()}render()},
+ tab:id=>{st.tab=id;if(id==='kitchen')A.kload(true);if(st.view==='all'&&!['sales','catsales'].includes(id)){st.view=st.branches[0]?.id;watchBranch()}render()},
  mode:id=>{st.mode=id;st.cart.forEach(c=>delete c.price);render()},
  add:id=>{const c=st.cart.find(x=>x.id===id);c?c.qty++:st.cart.push({id,qty:1});render()},
  rm:id=>{st.cart=st.cart.filter(x=>x.id!==id);render()},
@@ -786,7 +803,9 @@ const A={
  closerc:(id,t,e)=>{if(e.target===t||id==='x'){st.rc=null;st.rf=null;st.act=null;st.lb=null;st.prm=false;st.pf=false;st.jv=null;st.inst=false;render()}},
  rfopen:id=>{st.rf=st.sales.find(s=>s.id===id);render()},
  rrcpt:id=>{st.rc={...st.refunds.find(r=>r.id===id),refund:true};render()},
- cattog:id=>{st.cx[id]=!st.cx[id];render()},
+ cattog:id=>{st.cx[id]=!st.cx[id];render()},cattog2:id=>{st.cx2[id]=!st.cx2[id];render()},
+ rng:id=>{const n=new Date(),f=x=>dstr(x.getTime());st.to=f(n);st.from=id==='today'?f(n):id==='7'?f(new Date(n.getTime()-6*864e5)):f(new Date(n.getFullYear(),n.getMonth(),1));render()},
+ xcsales:()=>{const d=insights(),rows=[];d.cl.filter(c=>c.items.length).forEach(c=>c.items.forEach(x=>rows.push([c.c,x.name,prod(x.id)?.desc||'',x.qty,x.n||0,x.rev.toFixed(2),x.qty>0?(x.rev/x.qty).toFixed(2):'',x.last?fdt(x.last):''])));dl('categorized-sales',[['Category','Product','Description','Units sold','Sales (receipts)','Revenue','Avg price','Last sold'],...rows])},
  delp:async id=>{if(confirm(`Delete "${prod(id)?.name||'this product'}"? Its past sales stay in the history.`))try{const bd=writeBatch(db);bd.delete(doc(db,'products',id));bd.delete(doc(db,'images',id));await bd.commit()}catch(e){toast(e.message)}},
  renb:async id=>{const n=prompt('Branch name',bname(id));if(n?.trim())try{await updateDoc(doc(db,'branches',id),{name:n.trim()})}catch(e){toast(e.message)}},
  delb:async id=>{if(st.users.some(u=>u.branch===id))return toast('Reassign this branch\'s staff first.');if(confirm('Delete this branch?'))try{await deleteDoc(doc(db,'branches',id))}catch(e){toast(e.message)}},
