@@ -19,79 +19,55 @@
   "prefer_related_applications": false,
   "icons": [
     {
-      "src": "icons/icon-48.png",
+      "src": "pos-icon-48.png",
       "sizes": "48x48",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/icon-72.png",
-      "sizes": "72x72",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icons/icon-96.png",
+      "src": "pos-icon-96.png",
       "sizes": "96x96",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/icon-128.png",
-      "sizes": "128x128",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icons/icon-144.png",
+      "src": "pos-icon-144.png",
       "sizes": "144x144",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/icon-152.png",
-      "sizes": "152x152",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icons/icon-192.png",
+      "src": "pos-icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/icon-256.png",
-      "sizes": "256x256",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icons/icon-384.png",
+      "src": "pos-icon-384.png",
       "sizes": "384x384",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/icon-512.png",
+      "src": "pos-icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/maskable-192.png",
+      "src": "pos-maskable-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "icons/maskable-512.png",
+      "src": "pos-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "icon.svg",
+      "src": "pos-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
@@ -99,21 +75,21 @@
   ],
   "screenshots": [
     {
-      "src": "screenshots/pos-warehouse.png",
+      "src": "pos-shot-1.png",
       "sizes": "1366x680",
       "type": "image/png",
       "form_factor": "wide",
       "label": "Warehouse: receive and transfer stock between branches"
     },
     {
-      "src": "screenshots/pos-sales.png",
+      "src": "pos-shot-2.png",
       "sizes": "1366x680",
       "type": "image/png",
       "form_factor": "wide",
       "label": "Sales history with totals and receipts"
     },
     {
-      "src": "screenshots/pos-products.png",
+      "src": "pos-shot-3.png",
       "sizes": "1366x680",
       "type": "image/png",
       "form_factor": "wide",
