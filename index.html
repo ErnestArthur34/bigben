@@ -217,10 +217,10 @@ const fdt=t=>dstr(t)+' '+p2(new Date(ms(t)).getHours())+':'+p2(new Date(ms(t)).g
 const inR=t=>{const d=dstr(t);return(!st.from||d>=st.from)&&(!st.to||d<=st.to)};
 const fsales=()=>st.sales.filter(s=>inR(s.ts)),frefs=()=>st.refunds.filter(r=>inR(r.ts));
 /* ---------- search helpers: every search box filters its own table as you type ---------- */
-st.s={};st.cx={};st.cx2={};st.cx3={};st.rsm=null;
+st.s={};st.cx={};st.cx2={};st.cx3={};st.rf='';st.rt='';st.rsm=null;
 const hit=(k,...f)=>{const q=(st.s[k]||'').trim().toLowerCase();if(!q)return true;const h=f.join(' ').toLowerCase();return q.split(/\s+/).every(w=>h.includes(w))};
 const sbox=(k,ph,w)=>`<input id="s_${k}" type="search" data-i="s" data-k="${k}" placeholder="${ph}" value="${esc(st.s[k]||'')}" autocomplete="off" style="width:${typeof w==='string'?w:(w||260)+'px'};max-width:100%">`;
-const ROWS={sales:()=>salesRows(),refunds:()=>refundRows(),low:()=>lowRows(),cat:()=>catRows(),wh:()=>whRows(),mv:()=>mvRows(),usr:()=>usersRows(),shp:()=>shopRows(),cs2:()=>catSalesRows(),csum:()=>catSumRows()};
+const ROWS={sales:()=>salesRows(),refunds:()=>refundRows(),low:()=>lowRows(),cat:()=>catRows(),wh:()=>whRows(),mv:()=>mvRows(),usr:()=>usersRows(),shp:()=>shopRows(),cs2:()=>catSalesRows(),rcvlog:()=>rcvLogRows(),dstlog:()=>dstLogRows(),csum:()=>catSumRows()};
 const nomatch=(n,msg)=>`<tr><td colspan="${n}" class="mu">${msg}</td></tr>`;
 function selOpts(k){const s=$('sel_'+k);if(!s)return;const cu=s.value,all=st.products.filter(tracked),m=all.filter(p=>hit(k,p.name,p.sku,p.barcode||'',p.category||'',p.desc||'')),ps=all.filter(p=>m.includes(p)||p.id===cu);
  s.innerHTML='<option value="">Select…</option>'+ps.map(p=>`<option value="${p.id}" ${cu===p.id?'selected':''}>${esc(p.name)} (${esc(p.sku)})</option>`).join('');
@@ -252,7 +252,7 @@ const IC={pos:'<circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/><pat
  jobs:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3 17.7 6.3 21l6.3-6.3a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>'};
 const ic=id=>IC[id]?`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[id]}</svg>`:'';
 const net=()=>!navigator.onLine?'<span class="tag" style="background:var(--wbg);color:var(--w)">Offline · saving on this device</span>':Object.values(st.pend).some(Boolean)?'<span class="tag retail">Syncing…</span>':'';
-const BUILD='2026.12.07-b48';
+const BUILD='2026.12.17-b49';
 const clear=a=>{a.forEach(u=>u());a.length=0};
 
 if(auth)onAuthStateChanged(auth,u=>{clear(subs);clear(bsubs);pub&&pub();st.uid=u?.uid||null;st.me=undefined;
@@ -694,6 +694,26 @@ const MT={receive:'Received',distribute:'Distributed',return:'Returned',transfer
 const mv=(b,type,p,qty,from,to,note)=>b.set(doc(collection(db,'movements')),{type,product:p.id,name:p.name,sku:p.sku,qty,from,to,note:note||'',uid:st.uid,uname:st.me.name,ts:new Date()});
 function whRows(){const bs=st.branches,l=st.products.filter(tracked).filter(p=>hit('wh',p.name,p.sku,p.barcode||'',p.category||'',p.desc||''));return l.map(p=>`<tr><td>${esc(p.name)}${p.desc?`<div class="sm mu" style="white-space:pre-line">${esc(p.desc)}</div>`:''}</td><td>${esc(p.sku)}</td><td><b style="${p.minStock>0&&ast('main',p.id)<=p.minStock?'color:var(--dg)':''}">${ast('main',p.id)}${p.minStock>0&&ast('main',p.id)<=p.minStock?' ⚠':''}</b></td>${bs.map(b=>`<td>${ast(b.id,p.id)}</td>`).join('')}<td>${ast('main',p.id)+bs.reduce((a,b)=>a+ast(b.id,p.id),0)}</td><td><button data-a="adjust" data-id="${p.id}">Adjust warehouse</button></td></tr>`).join('')||nomatch(9,st.products.some(tracked)?'No product matches your search.':'Add products first.')}
 function mvRows(){const l=st.moves.filter(m=>hit('mv',m.name,prod(m.product)?.desc||'',m.uname,m.note||'',MT[m.type]||m.type,loc(m.from),loc(m.to)));return l.map(m=>`<tr><td>${fdt(m.ts)}</td><td><span class="tag retail">${MT[m.type]||m.type}</span></td><td>${esc(m.name)}</td><td class="r">${m.type==='adjust'&&m.qty>0?'+':''}${m.qty}</td><td>${esc(loc(m.from))}</td><td>${esc(loc(m.to))}</td><td>${esc(m.uname)}</td><td>${esc(m.note)}</td></tr>`).join('')||nomatch(8,st.moves.length?'No movement matches your search.':'No movements yet.')}
+
+/* ---------- separate records: stock received / stock distributed ---------- */
+const inRG=ts=>{const x=ms(ts);return(!st.rf||x>=new Date(st.rf+'T00:00:00').getTime())&&(!st.rt||x<=new Date(st.rt+'T23:59:59.999').getTime())};
+const rcvAll=()=>st.moves.filter(m=>(m.type==='receive'||m.type==='return')&&inRG(m.ts)),dstAll=()=>st.moves.filter(m=>(m.type==='distribute'||m.type==='transfer')&&inRG(m.ts));
+const mvHit=(k,m)=>hit(k,m.name,m.sku||'',prod(m.product)?.desc||'',m.note||'',m.uname||'',loc(m.from),loc(m.to),MT[m.type]||m.type);
+const rcvList=()=>rcvAll().filter(m=>mvHit('rcvlog',m)),dstList=()=>dstAll().filter(m=>mvHit('dstlog',m));
+const pn=m=>esc(m.name)+(prod(m.product)?.desc?` <span class="mu sm">· ${esc(prod(m.product).desc.split('\n')[0])}</span>`:'');
+function rcvLogRows(){const l=rcvList();if(!l.length)return nomatch(8,rcvAll().length?'No record matches your search.':'No stock received in these dates.');
+ return l.map(m=>`<tr><td>${fdt(m.ts)}</td><td><span class="tag ${m.type==='return'?'wholesale':'retail'}">${MT[m.type]}</span></td><td>${pn(m)}</td><td class="r"><b>${m.qty}</b></td><td>${esc(loc(m.from))}</td><td>${esc(loc(m.to))}</td><td>${esc(m.note||'')}</td><td>${esc(m.uname||'')}</td></tr>`).join('')
+ +`<tr><td colspan="3"><b>Total received${l.length<rcvAll().length?' (filtered)':''}</b></td><td class="r"><b>${l.reduce((a,m)=>a+m.qty,0)}</b></td><td colspan="4" class="mu sm">${l.length} record${l.length===1?'':'s'}</td></tr>`}
+function dstLogRows(){const l=dstList();if(!l.length)return nomatch(8,dstAll().length?'No record matches your search.':'No stock distributed in these dates.');
+ return l.map(m=>`<tr><td>${fdt(m.ts)}</td><td><span class="tag ${m.type==='transfer'?'wholesale':'retail'}">${MT[m.type]}</span></td><td>${pn(m)}</td><td class="r"><b>${m.qty}</b></td><td>${esc(loc(m.from))}</td><td><b>${esc(loc(m.to))}</b></td><td>${esc(m.note||'')}</td><td>${esc(m.uname||'')}</td></tr>`).join('')
+ +`<tr><td colspan="3"><b>Total distributed${l.length<dstAll().length?' (filtered)':''}</b></td><td class="r"><b>${l.reduce((a,m)=>a+m.qty,0)}</b></td><td colspan="4" class="mu sm">${l.length} record${l.length===1?'':'s'}</td></tr>`}
+function stockLogsV(){const r=rcvAll(),d=dstAll(),sum=a=>a.reduce((x,m)=>x+m.qty,0),by={};d.forEach(m=>{const k=loc(m.to);by[k]=(by[k]||0)+m.qty});
+ const chips=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="tag retail" style="margin:2px 4px 2px 0">${esc(k)}: <b>${v}</b></span>`).join('');
+ return `<div class="card" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end"><label class="sm mu" style="display:grid;gap:3px">From<input type="date" value="${esc(st.rf)}" data-c="rf"></label><label class="sm mu" style="display:grid;gap:3px">To<input type="date" value="${esc(st.rt)}" data-c="rt"></label><button data-a="rrng" data-id="today">Today</button><button data-a="rrng" data-id="7">Last 7 days</button><button data-a="rrng" data-id="month">This month</button><button data-a="rclr">All dates</button><span class="mu sm" style="flex:1;min-width:160px">Dates apply to the two records below.</span></div>
+<div class="stats"><div>Units received<b>${sum(r)}</b></div><div>Receipts recorded<b>${r.length}</b></div><div>Units distributed<b>${sum(d)}</b></div><div>Distributions<b>${d.length}</b></div></div>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3>Stock received</h3>${sbox('rcvlog','Search product, supplier, user…',280)}<button data-a="xrcvlog">Export</button></div><p class="sm mu">Everything that came into the warehouse from suppliers, plus stock returned from branches.</p><div class="tw"><table><tr><th>Date</th><th>Type</th><th>Product</th><th class="r">Qty</th><th>From</th><th>Into</th><th>Supplier / invoice / note</th><th>Received by</th></tr><tbody id="tb_rcvlog">${rcvLogRows()}</tbody></table></div></div>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3>Stock distributed</h3>${sbox('dstlog','Search product, branch, user…',280)}<button data-a="xdstlog">Export</button></div><p class="sm mu">Stock sent from the warehouse to branches, and moved between branches.${chips?' Units sent to each place in these dates:':''}</p>${chips?`<div style="margin-bottom:8px">${chips}</div>`:''}<div class="tw"><table><tr><th>Date</th><th>Type</th><th>Product</th><th class="r">Qty</th><th>From</th><th>To</th><th>Note</th><th>Distributed by</th></tr><tbody id="tb_dstlog">${dstLogRows()}</tbody></table></div></div>
+`}
 function whV(){if(!feat('warehouse'))return lockV('Warehouse');const ps=st.products.filter(tracked),bs=st.branches,tf=st.tf,av=tf.p&&tf.f?ast(tf.f,tf.p):null;
  const po=(sel,k)=>ps.filter(p=>hit(k,p.name,p.sku,p.barcode||'',p.category||'',p.desc||'')||p.id===sel).map(p=>`<option value="${p.id}" ${sel===p.id?'selected':''}>${esc(p.name)} (${esc(p.sku)})</option>`).join('');
  const lo=sel=>[['main','Warehouse'],...bs.map(b=>[b.id,b.name])].map(([v,n])=>`<option value="${v}" ${sel===v?'selected':''}>${esc(n)}</option>`).join('');
@@ -702,7 +722,7 @@ function whV(){if(!feat('warehouse'))return lockV('Warehouse');const ps=st.produ
 <form class="fm row" data-s="transfer"><label>Search product${sbox('trf','Type name, SKU or barcode…','100%')}</label><label>Product<select id="sel_trf" name="p" data-c="tf" data-id="p" required><option value="">Select…</option>${po(tf.p,'trf')}</select></label><label>From<select name="fr" data-c="tf" data-id="f">${lo(tf.f)}</select></label><label>To<select name="to" data-c="tf" data-id="t" required><option value="">Select…</option>${lo(tf.t)}</select></label><label>Quantity${av!==null?' (available '+av+')':''}<input id="tfq" name="q" type="number" min="1" step="1" value="${esc(tf.q)}" required></label><label>Note<input id="tfn" name="n" value="${esc(tf.n)}"></label><button class="p">Transfer</button></form></div>
 <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3>Stock across all locations</h3>${sbox('wh','Search product, SKU, barcode…',300)}<span style="display:flex;gap:8px;flex-wrap:wrap"><button data-a="pick" data-id="stk">Import counts</button><button data-a="xwh">Export</button></span><input type="file" accept=".csv,text/csv" id="f_stk" data-f="stk" hidden></div><div class="tw"><table><tr><th>Product</th><th>SKU</th><th>Warehouse</th>${bs.map(b=>`<th>${esc(b.name)}</th>`).join('')}<th>Total</th><th></th></tr>
 <tbody id="tb_wh">${whRows()}</tbody></table></div></div>
-<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3>Movement history</h3>${sbox('mv','Search product, type, user, note…',300)}<button data-a="xmoves">Export</button></div><div class="tw"><table><tr><th>Date</th><th>Type</th><th>Product</th><th class="r">Qty</th><th>From</th><th>To</th><th>By</th><th>Note</th></tr>
+${stockLogsV()}<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3>All movements (full history)</h3>${sbox('mv','Search product, type, user, note…',300)}<button data-a="xmoves">Export</button></div><div class="tw"><table><tr><th>Date</th><th>Type</th><th>Product</th><th class="r">Qty</th><th>From</th><th>To</th><th>By</th><th>Note</th></tr>
 <tbody id="tb_mv">${mvRows()}</tbody></table></div></div>`}
 let rq=0;function render(){clearTimeout(rq);rq=setTimeout(renderNow,30)}   // several data updates arriving together redraw the screen only once
 function renderNow(){const a=$('app');document.title=appName();camSync();if(!auth)return;
@@ -824,6 +844,10 @@ const A={
  rfopen:id=>{st.rf=st.sales.find(s=>s.id===id);render()},
  rrcpt:id=>{st.rc={...st.refunds.find(r=>r.id===id),refund:true};render()},
  cattog:id=>{st.cx[id]=!st.cx[id];render()},cattog2:id=>{st.cx2[id]=!st.cx2[id];render()},prodtog:id=>{st.cx3[id]=!st.cx3[id];render()},
+ rclr:()=>{st.rf=st.rt='';render()},
+ rrng:id=>{const n=new Date(),f=x=>dstr(x.getTime());st.rt=f(n);st.rf=id==='today'?f(n):id==='7'?f(new Date(n.getTime()-6*864e5)):f(new Date(n.getFullYear(),n.getMonth(),1));render()},
+ xrcvlog:()=>dl('stock-received',[['Date','Type','Product','SKU','Qty','From','Into','Supplier / invoice / note','Received by'],...rcvList().map(m=>[fdt(m.ts),MT[m.type],m.name,m.sku||'',m.qty,loc(m.from),loc(m.to),m.note||'',m.uname||''])]),
+ xdstlog:()=>dl('stock-distributed',[['Date','Type','Product','SKU','Qty','From','To','Note','Distributed by'],...dstList().map(m=>[fdt(m.ts),MT[m.type],m.name,m.sku||'',m.qty,loc(m.from),loc(m.to),m.note||'',m.uname||''])]),
  rsopen:()=>{if(!isAdmin())return;const b=brId();st.rsm={scope:b&&b!=='all'?'branch':'all',before:'',typed:'',busy:false};render()},
  rsclose:()=>{if(st.rsm?.busy)return;st.rsm=null;render()},
  async rsbackup(){const m=st.rsm;if(!m)return;try{const{sd,rd}=await rsFetch(m),rows=[['Record','Receipt','Date','Branch','Cashier','Type','Payment','Customer','Product','Qty','Unit price','Line total']];
@@ -855,6 +879,7 @@ const A={
    Object.entries(ded).forEach(([id,q])=>{const d=Math.min(Math.round(q*1e4)/1e4,stock(id));if(d>0)batch.set(doc(db,'stock',b+'_'+id),{branch:b,product:id,qty:increment(-d)},{merge:true})});
    await batch.commit();st.cart=[];st.ord=null;st.tb='';st.rc={...s,ts:Date.now()};render();afterSale(st.rc);if(lows.length||shortN.length)toast([lows.length?'Low stock: '+lows.join(', ')+'. Time to reorder.':'',shortN.length?'Not enough '+shortN.join(', ')+' for the recipes, so its count went to zero.':''].filter(Boolean).join(' '),8000)}catch(e){toast('Sale failed: '+e.message)}}};
 const C={
+ rf:(_,v)=>{st.rf=v;render()},rt:(_,v)=>{st.rt=v;render()},
  rsscope:(_,v)=>{st.rsm.scope=v;render()},rsbefore:(_,v)=>{st.rsm.before=v;render()},
  jm:(_,v)=>{st.jm=v;render()},
  kday:(_,v)=>{st.kd=v;A.kload()},
