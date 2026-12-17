@@ -204,7 +204,7 @@ const setDoc=(...a)=>ok(_setDoc(...a)),addDoc=(...a)=>ok(_addDoc(...a)),updateDo
 const writeBatch=d=>{const b=_writeBatch(d),c=b.commit.bind(b);b.commit=()=>ok(c());return b};
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const toast=(t,ms=3500)=>{$('t').innerHTML='<div class="toast">'+esc(t)+'</div>';setTimeout(()=>$('t').innerHTML='',ms)};
-const st={uid:null,me:undefined,branches:[],products:[],stock:{},sales:[],refunds:[],rf:null,from:'',to:'',pend:{},lb:null,prm:false,pf:false,cat:'',pimg:undefined,imgs:{},ot:'dine',tb:'',ord:null,orders:[],hd:'',hist:null,kd:'',klog:null,inst:false,jobs:[],jv:null,jl:'r',je:null,jres:null,brand:'',sub:null,plat:{},pp:null,shops:[],act:null,pays:[],org:null,jm:'new',allStock:{},moves:[],tf:{p:'',f:'main',t:'',q:'',n:''},users:[],cfg:{},view:null,tab:'pos',mode:'retail',cart:[],q:'',am:'in',rc:null,ed:null};
+const st={uid:null,me:undefined,branches:[],products:[],stock:{},sales:[],refunds:[],rf:null,from:'',to:'',pend:{},lb:null,prm:false,pf:false,cat:'',pimg:undefined,imgs:{},ot:'dine',tb:'',ord:null,orders:[],hd:'',hist:null,kd:'',klog:null,inst:false,jobs:[],jv:null,jl:'r',je:null,jres:null,brand:'',sub:null,plat:{},pp:null,shops:[],act:null,red:null,pays:[],org:null,jm:'new',allStock:{},moves:[],tf:{p:'',f:'main',t:'',q:'',n:''},users:[],cfg:{},view:null,tab:'pos',mode:'retail',cart:[],q:'',am:'in',rc:null,ed:null};
 const cur=n=>(st.cfg.cur||'')+(+n||0).toFixed(2);
 const bname=id=>st.branches.find(b=>b.id===id)?.name||'—',uname=id=>st.users.find(u=>u.id===id)?.name||'—';
 const prod=id=>st.products.find(p=>p.id===id),stock=id=>st.stock[id]||0;
@@ -252,7 +252,7 @@ const IC={pos:'<circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/><pat
  jobs:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3 17.7 6.3 21l6.3-6.3a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>'};
 const ic=id=>IC[id]?`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[id]}</svg>`:'';
 const net=()=>!navigator.onLine?'<span class="tag" style="background:var(--wbg);color:var(--w)">Offline · saving on this device</span>':Object.values(st.pend).some(Boolean)?'<span class="tag retail">Syncing…</span>':'';
-const BUILD='2026.12.17-b51';
+const BUILD='2026.12.17-b52';
 const clear=a=>{a.forEach(u=>u());a.length=0};
 
 if(auth)onAuthStateChanged(auth,u=>{clear(subs);clear(bsubs);pub&&pub();st.uid=u?.uid||null;st.me=undefined;
@@ -679,7 +679,7 @@ function billV(){const s=st.sub,used=st.users.filter(u=>u.role&&u.active!==false
 <div class="card"><h3>How to pay</h3><p style="white-space:pre-wrap">${esc(pl.info||'Contact us to pay for your plan.')}</p><p class="sm mu">After paying, press a Request button above. It opens WhatsApp with your shop details so your plan can be activated.</p></div>
 <div class="card"><h3>Payment history</h3><div class="tw"><table><tr><th>Date</th><th>Plan</th><th>Period</th><th class="r">Amount</th><th>Reference</th></tr>${[...st.pays].sort((a,b)=>ms(b.paid)-ms(a.paid)).map(p=>`<tr><td>${new Date(ms(p.paid)).toLocaleDateString()}</td><td>${esc(p.plan)}</td><td>${esc(p.period)}</td><td class="r">${gh(p.amount)}</td><td>${esc(p.ref)}</td></tr>`).join('')||'<tr><td colspan="5" class="mu">No payments yet.</td></tr>'}</table></div></div>`}
 const shopStat=o=>!o.expiresAt?'—':o.status==='suspended'?'Suspended':ms(o.expiresAt)<=Date.now()?'Expired':o.status==='trialing'?'Trial':'Active';
-function shopRows(){const l=[...st.shops].sort((a,b)=>ms(b.created)-ms(a.created)).filter(o=>hit('shp',o.name,o.id,o.ownerName||'',o.ownerPhone||'',o.ownerEmail||'',o.planName||'',shopStat(o)));return l.map(o=>`<tr><td>${esc(o.name)}</td><td>${o.id}</td><td>${esc(o.ownerName)}<br><a href="tel:${esc(o.ownerPhone)}">${esc(o.ownerPhone)}</a><br><span class="sm mu">${esc(o.ownerEmail)}</span></td><td>${esc(o.planName)}</td><td><span class="tag ${['Active','Trial'].includes(shopStat(o))?'retail':'refunded'}">${shopStat(o)}</span></td><td>${o.expiresAt?new Date(ms(o.expiresAt)).toLocaleDateString():'—'}</td><td><button class="p" data-a="act" data-id="${o.id}">Activate / extend</button> <button class="d" data-a="susp" data-id="${o.id}">Suspend</button></td></tr>`).join('')||nomatch(7,st.shops.length?'No shop matches your search.':'No shops yet.')}
+function shopRows(){const l=[...st.shops].sort((a,b)=>ms(b.created)-ms(a.created)).filter(o=>hit('shp',o.name,o.id,o.ownerName||'',o.ownerPhone||'',o.ownerEmail||'',o.planName||'',shopStat(o)));return l.map(o=>`<tr><td>${esc(o.name)}</td><td>${o.id}</td><td>${esc(o.ownerName)}<br><a href="tel:${esc(o.ownerPhone)}">${esc(o.ownerPhone)}</a><br><span class="sm mu">${esc(o.ownerEmail)}</span></td><td>${esc(o.planName)}</td><td><span class="tag ${['Active','Trial'].includes(shopStat(o))?'retail':'refunded'}">${shopStat(o)}</span></td><td>${o.expiresAt?new Date(ms(o.expiresAt)).toLocaleDateString():'—'}</td><td><button class="p" data-a="act" data-id="${o.id}">Activate / extend</button> ${o.expiresAt?`<button data-a="red" data-id="${o.id}">Reduce months</button> `:''}<button class="d" data-a="susp" data-id="${o.id}">Suspend</button></td></tr>`).join('')||nomatch(7,st.shops.length?'No shop matches your search.':'No shops yet.')}
 function platV(){const sh=[...st.shops].sort((a,b)=>ms(b.created)-ms(a.created)),n=k=>sh.filter(o=>shopStat(o)===k).length,pl=st.plat;
  return `<div class="stats"><div>Shops<b>${sh.length}</b></div><div>Active<b>${n('Active')}</b></div><div>On trial<b>${n('Trial')}</b></div><div>Expired / suspended<b>${n('Expired')+n('Suspended')}</b></div></div>
 <div class="card"><h3>App name</h3><p class="sm mu">Shown to every shop on the login screen, header and browser tab. Only you, the platform owner, can change it.</p><form class="fm row" data-s="brand"><label>App name<input name="name" value="${esc(st.brand||'')}" placeholder="DANEST IT SOLUTIONS POS" required></label><button class="p">Save app name</button></form></div>
@@ -687,6 +687,18 @@ function platV(){const sh=[...st.shops].sort((a,b)=>ms(b.created)-ms(a.created))
 <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3>Plans & pricing</h3><button data-a="addplan">Add plan</button></div><p class="sm mu">Prices are in GHS. Customers see changes straight away. Tick "Update shops on this plan" to apply new limits and features to shops already subscribed.</p>
 ${Object.entries(PL()).map(([id,p])=>`<form class="fm row" data-s="plan" style="border-top:1px solid var(--bd);padding-top:12px;margin-top:12px"><input type="hidden" name="id" value="${id}"><label>Plan name<input name="name" value="${esc(p.name)}" required></label><label>Monthly price<input name="monthly" type="number" step="0.01" min="0" value="${p.monthly/100}" required></label><label>Yearly price<input name="yearly" type="number" step="0.01" min="0" value="${p.yearly/100}" required></label><label>Max branches<input name="maxBranches" type="number" min="1" value="${p.maxBranches}" required></label><label>Max staff<input name="maxUsers" type="number" min="1" value="${p.maxUsers}" required></label>${Object.entries(FL).map(([k,l])=>`<label style="display:flex;gap:6px;align-items:center;color:var(--tx)"><input type="checkbox" name="f_${k}" ${p.features[k]?'checked':''}> ${l}</label>`).join('')}<label style="display:flex;gap:6px;align-items:center;color:var(--tx)"><input type="checkbox" name="push" checked> Update shops on this plan</label><button class="p">Save</button><button type="button" class="d" data-a="delplan" data-id="${id}">Delete</button></form>`).join('')}</div>
 <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3>Shops</h3>${sbox('shp','Search shop, code, admin, plan…',300)}</div><div class="tw"><table><tr><th>Shop</th><th>Code</th><th>Admin</th><th>Plan</th><th>Status</th><th>Expires</th><th></th></tr><tbody id="tb_shp">${shopRows()}</tbody></table></div></div>`}
+/* ---------- platform owner: reduce a shop's months after a wrong entry ---------- */
+const redEnd=(o,m)=>{const e=new Date(ms(o.expiresAt)),d=e.getDate();e.setDate(1);e.setMonth(e.getMonth()-m);e.setDate(Math.min(d,new Date(e.getFullYear(),e.getMonth()+1,0).getDate()));return e};
+const redTxt=(o,m)=>{const e=redEnd(o,m),old=new Date(ms(o.expiresAt));return `Expiry changes from <b>${old.toLocaleDateString()}</b> to <b>${e.toLocaleDateString()}</b>${e.getTime()<=Date.now()?' <b style="color:var(--dg)">(already passed: the shop will be locked out straight away)</b>':''}`};
+function redV(id){const o=st.shops.find(x=>x.id===id);if(!o||!o.expiresAt||!st.me.superAdmin)return '';
+ return `<div class="modal" data-a="closerc"><div class="card rc" style="max-width:430px;font-family:inherit"><h3>Reduce months · ${esc(o.name)}</h3>
+<p class="sm">Use this to correct a wrong entry, for example when too many months were added. The shop's expiry date moves earlier and a correction line is saved in its payment history.</p>
+<form class="fm" data-s="red"><input type="hidden" name="id" value="${id}">
+<label>Months to remove<input name="months" type="number" min="1" max="36" value="1" data-i="rd" required></label>
+<p class="sm" id="redprev" style="margin:0">${redTxt(o,1)}</p>
+<label>Amount to take off the payment record (GHS, optional)<input name="amt" type="number" step="0.01" min="0" placeholder="0.00"></label>
+<label>Reason / note<input name="ref" placeholder="e.g. entered 6 months instead of 3" required></label>
+<div style="display:flex;gap:8px"><button class="d" style="flex:1">Reduce months</button><button type="button" style="flex:1" data-a="closerc" data-id="x">Cancel</button></div></form></div></div>`}
 function actV(id){const o=st.shops.find(x=>x.id===id)||{};return `<div class="modal" data-a="closerc"><div class="card rc" style="max-width:420px;font-family:inherit"><h3>Activate · ${esc(o.name)}</h3><form class="fm" data-s="act"><input type="hidden" name="id" value="${id}"><label>Plan<select name="plan">${Object.entries(PL()).map(([k,p])=>`<option value="${k}" ${o.plan===k?'selected':''}>${p.name}</option>`).join('')}</select></label><label>Months to add<input name="months" type="number" min="1" max="36" value="1" required></label><label>Amount received (GHS)<input name="amt" type="number" step="0.01" min="0"></label><label>Payment reference / note<input name="ref"></label><p class="sm mu">Time is added after the current expiry date if the shop is still active, otherwise from today.</p><div style="display:flex;gap:8px"><button class="p" style="flex:1">Activate</button><button type="button" style="flex:1" data-a="closerc" data-id="x">Cancel</button></div></form></div></div>`}
 /* ---------- warehouse (central store) ---------- */
 const loc=id=>id==='main'?'Warehouse':id==='supplier'?'Supplier':bname(id),ast=(l,p)=>st.allStock[l+'_'+p]||0;
@@ -747,7 +759,7 @@ function renderNow(){const a=$('app');document.title=appName();camSync();if(!aut
 <nav>${tabs().map(t=>`<button class="${st.tab===t[0]?'on':''}" data-a="tab" data-id="${t[0]}">${ic(t[0])}${t[1]}</button>`).join('')}</nav>`;
  const f=document.activeElement,keep=f&&f.id==='qs',sf=f&&f.dataset&&['s','rs','cm'].includes(f.dataset.i)?{id:f.id,p:f.selectionStart}:null;
  a.innerHTML=hdr+banner()+'<main>'+({pos:posV,sales:salesV,catsales:catSalesV,products:prodV,warehouse:whV,orders:ordV,kitchen:kitV,jobs:jobsV,billing:billV,platform:platV,branches:branchV,users:usersV}[st.tab])()+'</main><p class="sm mu" style="text-align:center;padding:10px">Build '+BUILD+' · <a href="#" data-a="chkupd">Check for updates</a></p>';
- $('m').innerHTML=st.cm&&isAdmin()?cmV():st.rsm&&isAdmin()?rsV():st.rc?rcptV(st.rc):st.rf?rfV(st.rf):st.act?actV(st.act):st.lb&&prod(st.lb.id)?lbV(prod(st.lb.id)):st.prm?prV():st.pf?profV():st.jv?jobV():st.inst?instV():'';
+ $('m').innerHTML=st.cm&&isAdmin()?cmV():st.rsm&&isAdmin()?rsV():st.rc?rcptV(st.rc):st.rf?rfV(st.rf):st.red?redV(st.red):st.act?actV(st.act):st.lb&&prod(st.lb.id)?lbV(prod(st.lb.id)):st.prm?prV():st.pf?profV():st.jv?jobV():st.inst?instV():'';
  if(!keep&&st.tab==='pos'&&matchMedia('(pointer:fine)').matches&&!document.activeElement.matches('input,select,textarea'))$('qs')?.focus();
  restoreDrafts();
  if(sf){const i=$(sf.id);if(i){i.focus();try{i.setSelectionRange(sf.p,sf.p)}catch(_){}}}
@@ -760,7 +772,7 @@ const A={
  req:id=>{const[plan,period]=id.split(':'),P=PL()[plan],n=(st.plat.whatsapp||'').replace(/\D/g,'');
   if(!n)return toast('The payment contact is not set up yet. Please contact support.');
   window.open('https://wa.me/'+n+'?text='+encodeURIComponent(`Hello, I want to subscribe.\nShop: ${st.cfg.name||''}\nShop code: ${st.org}\nPlan: ${P.name} (${period})\nAmount: ${gh(P[period])}`),'_blank')},
- act:id=>{st.act=id;render()},
+ act:id=>{st.act=id;render()},red:id=>{if(!st.me.superAdmin)return;st.red=id;render()},
  cam:()=>camOpen(),
  hardrefresh:()=>hardRefresh(),
  async chkupd(){updShown=false;await checkUpdate();if(!updShown)toast('You have the latest version ('+BUILD+').',5000)},
@@ -853,7 +865,7 @@ const A={
  rm:id=>{st.cart=st.cart.filter(x=>x.id!==id);render()},
  edit:id=>{st.ed=id||null;st.pimg=undefined;delete drafts['prod:'+(id||'new')];render();scrollTo(0,0)},
  rcpt:id=>{st.rc=st.sales.find(s=>s.id===id);render()},
- closerc:(id,t,e)=>{if(e.target===t||id==='x'){st.rc=null;st.rf=null;st.act=null;st.lb=null;st.prm=false;st.pf=false;st.jv=null;st.inst=false;render()}},
+ closerc:(id,t,e)=>{if(e.target===t||id==='x'){st.rc=null;st.rf=null;st.act=null;st.red=null;st.lb=null;st.prm=false;st.pf=false;st.jv=null;st.inst=false;render()}},
  rfopen:id=>{st.rf=st.sales.find(s=>s.id===id);render()},
  rrcpt:id=>{st.rc={...st.refunds.find(r=>r.id===id),refund:true};render()},
  cattog:id=>{st.cx[id]=!st.cx[id];render()},cattog2:id=>{st.cx2[id]=!st.cx2[id];render()},prodtog:id=>{st.cx3[id]=!st.cx3[id];render()},
@@ -947,6 +959,12 @@ const F={
    mv(b,fr==='main'?'distribute':to==='main'?'return':'transfer',p,q,fr,to,d.n.trim());await b.commit();st.tf.q='';st.tf.n='';toast(`${q} × ${p.name}: ${loc(fr)} → ${loc(to)}.`)}catch(e){toast(e.message)}},
  async brand(f){try{await setDoc(doc(db,'platform','brand'),{name:new FormData(f).get('name').trim()});toast('App name saved.')}catch(e){toast(e.message)}},
  async plat(f){try{const d=Object.fromEntries(new FormData(f));await setDoc(doc(db,'platform','settings'),{whatsapp:d.whatsapp.trim(),info:d.info.trim()});toast('Saved.')}catch(e){toast(e.message)}},
+ async red(f){if(!st.me.superAdmin)return;const d=Object.fromEntries(new FormData(f)),o=st.shops.find(x=>x.id===d.id);if(!o||!o.expiresAt)return toast('This shop has no expiry date to change.');
+  const m=Math.min(36,Math.max(1,parseInt(d.months)||1)),end=redEnd(o,m),past=end.getTime()<=Date.now();
+  if(!confirm(`Remove ${m} month(s) from ${o.name}?\n\nNew expiry: ${end.toLocaleDateString()}${past?'\n\nThat date has already passed, so the shop will be locked out immediately.':''}\n\nContinue?`))return;
+  try{const b=writeBatch(db),mir={expiresAt:end};b.update(doc(db,'orgs',d.id,'billing','subscription'),mir);b.update(doc(db,'orgs',d.id),mir);
+   b.set(_doc(_collection(db,'orgs',d.id,'payments')),{ref:'Correction: '+d.ref.trim(),plan:o.plan||'',period:'-'+m+' month(s)',amount:-Math.round((parseFloat(d.amt)||0)*100),currency:'GHS',paid:new Date(),by:st.me.name});
+   await b.commit();st.red=null;render();toast(`${o.name} now expires on ${end.toLocaleDateString()}.`,6000)}catch(e){toast(e.message)}},
  async act(f){const d=Object.fromEntries(new FormData(f)),o=st.shops.find(x=>x.id===d.id),P=PL()[d.plan],m=Math.max(1,parseInt(d.months)||1);
   const end=new Date(Math.max(Date.now(),o.status==='suspended'?0:ms(o.expiresAt)||0));end.setMonth(end.getMonth()+m);
   const mir={plan:d.plan,planName:P.name,status:'active',expiresAt:end,maxBranches:P.maxBranches,maxUsers:P.maxUsers};
@@ -1046,7 +1064,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.targ
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;if(t.tagName==='A')e.preventDefault();A[t.dataset.a]?.(t.dataset.id,t,e)});
 document.addEventListener('submit',e=>{const f=e.target;if(f.dataset.s){e.preventDefault();F[f.dataset.s](f)}});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.c)C[t.dataset.c](t.dataset.id,t.type==='checkbox'?t.checked:t.value);if(t.dataset.f)I[t.dataset.f](t.files[0],t)});
-document.addEventListener('input',e=>{const d=e.target.dataset;if(d.i==='q'){st.q=e.target.value;$('gr').innerHTML=gridV()}else if(d.i==='qp'){const el=e.target;if(el.name==='qmode'){const q=el.form.elements.qty;if(q){q.value=el.value==='add'?'0':'';if(el.value==='set')q.focus()}}qprev()}else if(d.i==='cm'){st.cm.typed=e.target.value;const g=$('cmgo');if(g)g.disabled=!(st.cm.typed.trim()==='CLEAR'&&!st.cm.busy)}else if(d.i==='rs'){st.rsm.typed=e.target.value;const g=$('rsgo');if(g)g.disabled=!(st.rsm.typed.trim()==='RESET'&&!st.rsm.busy)}else if(d.i==='s'){const k=d.k;st.s[k]=e.target.value;if(k==='rcv'||k==='trf')selOpts(k);else{const tb=$('tb_'+k);if(tb)tb.innerHTML=ROWS[k]()}}});
+document.addEventListener('input',e=>{const d=e.target.dataset;if(d.i==='q'){st.q=e.target.value;$('gr').innerHTML=gridV()}else if(d.i==='qp'){const el=e.target;if(el.name==='qmode'){const q=el.form.elements.qty;if(q){q.value=el.value==='add'?'0':'';if(el.value==='set')q.focus()}}qprev()}else if(d.i==='rd'){const o=st.shops.find(x=>x.id===e.target.form.elements.id.value),m=Math.min(36,Math.max(1,parseInt(e.target.value)||1)),pv=$('redprev');if(o&&pv)pv.innerHTML=redTxt(o,m)}else if(d.i==='cm'){st.cm.typed=e.target.value;const g=$('cmgo');if(g)g.disabled=!(st.cm.typed.trim()==='CLEAR'&&!st.cm.busy)}else if(d.i==='rs'){st.rsm.typed=e.target.value;const g=$('rsgo');if(g)g.disabled=!(st.rsm.typed.trim()==='RESET'&&!st.rsm.busy)}else if(d.i==='s'){const k=d.k;st.s[k]=e.target.value;if(k==='rcv'||k==='trf')selOpts(k);else{const tb=$('tb_'+k);if(tb)tb.innerHTML=ROWS[k]()}}});
 applyPaper();restorePrinter();
 setInterval(()=>{if(st.tab==='kitchen'||st.tab==='orders')render()},30000);   // keep the minute counters moving
 addEventListener('online',()=>render());addEventListener('offline',()=>render());
