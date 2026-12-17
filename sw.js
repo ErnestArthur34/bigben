@@ -1,6 +1,6 @@
 /* DANEST POS service worker: caches the app shell so it opens fast and loads offline.
    Firestore/Auth traffic is never cached, so sales and stock always come live from Firebase. */
-const CACHE = 'danest-pos-shell-v15';
+const CACHE = 'danest-pos-shell-v16';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './pos-icon.svg', './pos-icon-192.png', './pos-icon-512.png'];
 
 self.addEventListener('install', e => {
